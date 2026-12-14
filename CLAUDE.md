@@ -73,6 +73,14 @@ npm start          # 运行生产构建
 - 组件保持职责单一；业务逻辑放在 `lib/`，不要堆在页面组件里。
 - 文案使用中文；代码标识符使用英文。
 
+## DeepSeek 调用
+
+- 统一使用 `lib/deepseek.ts` 的 `requestDeepSeekJson` / `requestDeepSeekCompletion`，不要在业务代码里直接实例化 OpenAI 客户端。
+- JSON 解析必须传入 Zod Schema 校验（如 `aiNoticeParseSchema`）。
+- 所有错误统一为 `DeepSeekError`，按 `docs/deepseek.md` 的映射表转换成 API 错误码。
+- 该模块带 `server-only`，禁止从客户端组件导入。
+- 日志只记录错误码、模型名、token 用量与耗时；不记录通知正文或 API Key。
+
 ## 安全与配置
 
 - `DEEPSEEK_API_KEY` 只能出现在服务端环境变量中，不得暴露给浏览器。

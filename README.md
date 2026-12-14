@@ -33,6 +33,7 @@ npm run dev
 ## 文档
 
 - [API 接口说明](docs/api.md)
+- [DeepSeek 服务封装](docs/deepseek.md)
 - [开发规范与公共数据协议](CLAUDE.md)
 
 ## 目录结构
@@ -55,6 +56,8 @@ CLAUDE.md           开发规范与公共数据协议
 | `DEEPSEEK_API_KEY` | DeepSeek API Key，仅服务端读取 |
 | `DEEPSEEK_BASE_URL` | 默认 `https://api.deepseek.com` |
 | `DEEPSEEK_MODEL` | 默认 `deepseek-flash` |
+| `DEEPSEEK_TIMEOUT_MS` | 单次请求超时，默认 `60000` |
+| `DEEPSEEK_MAX_RETRIES` | 自动重试次数，默认 `2` |
 
 > `.env.local` 已被 `.gitignore` 忽略；只提交 `.env.example`。禁止把真实 API Key 写进代码或提交到仓库。
 
