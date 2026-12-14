@@ -30,6 +30,11 @@ npm run dev
 | `npm start` | 运行生产构建 |
 | `npm run lint` | ESLint 检查 |
 
+## 文档
+
+- [API 接口说明](docs/api.md)
+- [开发规范与公共数据协议](CLAUDE.md)
+
 ## 目录结构
 
 ```text
@@ -38,7 +43,9 @@ app/api/            Route Handlers（后端 API）
 components/         前端组件
 lib/                公共逻辑（DeepSeek 封装、Schema、存储等）
 types/              TypeScript 类型（Notice / Task / AI 输出）
+docs/               API 接口说明
 public/             静态资源
+CLAUDE.md           开发规范与公共数据协议
 ```
 
 ## 环境变量
