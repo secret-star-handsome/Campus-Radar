@@ -1,34 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 校园雷达 · Campus Radar
 
-## Getting Started
+面向大学生的 AI 校园通知理解与个人事务管理平台。用户粘贴校园通知原文并填写发布日期，系统调用 DeepSeek API 提取摘要、分类、适用对象和多个行动事项；用户审核修改后加入个人待办。
 
-First, run the development server:
+## 技术栈
+
+- **前端**：Next.js 16（App Router）+ React 19 + TypeScript
+- **样式**：Tailwind CSS 4 + Lucide React
+- **后端**：Next.js Route Handlers + Zod
+- **AI**：DeepSeek API（OpenAI SDK 兼容接口、JSON Output）
+- **数据**：localStorage（第一版不做数据库与账号系统）
+
+## 快速开始
 
 ```bash
+npm install
+cp .env.example .env.local   # Windows: copy .env.example .env.local
+# 在 .env.local 中填入 DEEPSEEK_API_KEY
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+打开 <http://localhost:3000>。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 常用脚本
 
-## Learn More
+| 命令 | 说明 |
+| --- | --- |
+| `npm run dev` | 启动开发服务器 |
+| `npm run build` | 生产构建 |
+| `npm start` | 运行生产构建 |
+| `npm run lint` | ESLint 检查 |
 
-To learn more about Next.js, take a look at the following resources:
+## 目录结构
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+app/                页面与路由（App Router）
+app/api/            Route Handlers（后端 API）
+components/         前端组件
+lib/                公共逻辑（DeepSeek 封装、Schema、存储等）
+types/              TypeScript 类型（Notice / Task / AI 输出）
+public/             静态资源
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 环境变量
 
-## Deploy on Vercel
+| 变量 | 说明 |
+| --- | --- |
+| `DEEPSEEK_API_KEY` | DeepSeek API Key，仅服务端读取 |
+| `DEEPSEEK_BASE_URL` | 默认 `https://api.deepseek.com` |
+| `DEEPSEEK_MODEL` | 默认 `deepseek-flash` |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+> `.env.local` 已被 `.gitignore` 忽略；只提交 `.env.example`。禁止把真实 API Key 写进代码或提交到仓库。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 协作规范
+
+- 主分支：`main`；每张任务卡对应 `feat/SANG-<编号>-<简述>` 分支和一个 PR。
+- 禁止未经审核直接合并到 `main`。
+- 统一数据协议以 `types/` 与 `lib/schemas.ts` 为准（阶段 1.2 落地），B、C 不得擅自修改。
+- 仓库：<https://github.com/secret-star-handsome/Campus-Radar>
+
+## 当前阶段
+
+阶段一 · 项目初始化与基础架构建设（1.1 已完成基础工程）。
