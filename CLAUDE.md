@@ -66,6 +66,7 @@ npm start          # 运行生产构建
 6. 请求与响应必须通过 `parseNoticeRequestSchema` / `parseNoticeResponseSchema` 校验。
 7. B、C 不得擅自修改公共协议；需要变更时先与 A 确认，并同步更新类型、Schema、文档和测试。
 8. `ParseNoticeRequest` 必须包含 `ai: AiProviderConfig`；API Key 只用于当次调用，不得写入 `Notice` / `Task`、日志或错误响应。
+9. `category` 闭集与 `generalInformation` 的 7 个前缀属于 **Prompt 层约定**，不在 1.2 Schema 中强制；由 AI 解析测试保证。要升级为协议约束时，需同时改 `types/index.ts`、`lib/schemas.ts` 和前端筛选。
 
 接口契约见 `docs/api.md`。
 

@@ -217,6 +217,8 @@ AI 原始输出结构（`AiNoticeParse`）位于 `types/index.ts`，后端使用
 }
 ```
 
+> **Prompt 层约定（非协议约束）**：`category` 的闭集与 `generalInformation` 的 7 个前缀由 1.3 的 Prompt 和 `tests/ai-parser.test.ts` 保证；`lib/schemas.ts` 仍按字符串/数组校验，不升级为协议 enum。若未来要升级为协议约束，需同步 `types/index.ts`、`lib/schemas.ts` 与前端筛选。
+
 ## 安全要求
 
 - API Key 由用户在 `/settings` 填写，只保存在浏览器 `localStorage`；服务端只用于当次请求，不存储、不写日志、不回显。
