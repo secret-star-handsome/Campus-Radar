@@ -140,8 +140,9 @@ try {
 ## 验证方式
 
 1. `npm run lint`、`npm run build`。
-2. 启动 `npm run dev`，进入 `/settings` 填写 Key，点击「测试连接」。
-3. 测试成功后，在解析页发起一次短通知解析，确认返回通过 `aiNoticeParseSchema`。
-4. 检查浏览器 Network、服务端日志、响应体均不包含完整 Key。
+2. `npm run test:byok`：本地 mock OpenAI 兼容服务验证连接接口的成功、缺 Key、非 deepseek、401、429、500 与 Key 不泄漏。
+3. 启动 `npm run dev`，进入 `/settings` 填写 Key，点击「测试连接」。
+4. 测试成功后，在解析页发起一次短通知解析，确认返回通过 `aiNoticeParseSchema`。
+5. 检查浏览器 Network、服务端日志、响应体均不包含完整 Key。
 
 当前仓库不包含任何真实 DeepSeek Key；真实调用需要用户自行在设置页填写。
