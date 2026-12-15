@@ -13,7 +13,7 @@ npm install        # 安装依赖
 npm run dev        # 开发服务器 http://localhost:3000
 npm run lint       # ESLint
 npm run build      # 生产构建 + TypeScript 检查
-npm run test:byok  # BYOK 连接接口 mock 测试
+npm test           # BYOK 连接 + 解析接口 mock 测试
 npm start          # 运行生产构建
 ```
 

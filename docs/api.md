@@ -87,6 +87,8 @@
 | `uncertainFields` | `string[]` | 通知级别的不确定字段说明 |
 | `tasks` | `Task[]` | 由 `actionItems` 转换出的待办草稿，**尚未保存**；由用户确认后写入 localStorage |
 
+> **`summary` 与 `generalInformation` 的边界**：`notice.summary` 是 1–3 句通知摘要；`generalInformation` 是无需执行、但需要知道的补充信息（地点、材料、主办方、联系方式等），每条带固定前缀。两者语义不同，不要互相替代。
+
 ### 失败响应
 
 ```json
@@ -102,7 +104,7 @@
 
 | 错误码 | HTTP 状态 | 触发场景 |
 | --- | --- | --- |
-| `INVALID_REQUEST` | 400 | 请求体缺失、正文为空或超长、日期格式错误、AI 配置格式错误 |
+| `INVALID_REQUEST` | 400 | 请求体缺失、正文为空或超长、日期格式错误、AI 配置格式错误；正文含疑似 API Key/令牌时也会拒绝，不送入模型 |
 | `AI_CONFIG_MISSING` | 400 | 用户未填写 API Key |
 | `AI_PROVIDER_UNSUPPORTED` | 400 | provider 不是 `deepseek` |
 | `AI_AUTH_FAILED` | 401 | API Key 无效或无权限（上游 401/403） |

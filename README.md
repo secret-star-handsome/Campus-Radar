@@ -28,6 +28,7 @@ npm run dev
 | `npm run build` | 生产构建 |
 | `npm start` | 运行生产构建 |
 | `npm run lint` | ESLint 检查 |
+| `npm test` | BYOK 连接 + 解析接口 mock 测试 |
 
 ## 文档
 

@@ -140,7 +140,7 @@ try {
 ## 验证方式
 
 1. `npm run lint`、`npm run build`。
-2. `npm run test:byok`：本地 mock OpenAI 兼容服务验证连接接口的成功、缺 Key、非 deepseek、401、429、500 与 Key 不泄漏。
+2. `npm test`：本地 mock OpenAI 兼容服务验证连接接口（缺 Key、非 deepseek、401、429、500、Key 不泄漏）与解析接口（多任务、null 日期、空输出、截断、非法 JSON、Schema 不匹配、凭据拦截）。
 3. 启动 `npm run dev`，进入 `/settings` 填写 Key，点击「测试连接」。
 4. 测试成功后，在解析页发起一次短通知解析，确认返回通过 `aiNoticeParseSchema`。
 5. 检查浏览器 Network、服务端日志、响应体均不包含完整 Key。

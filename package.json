@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:byok": "node --conditions=react-server --import tsx tests/test-connection.test.ts"
+    "test": "npm run test:byok && npm run test:parse",
+    "test:byok": "node --conditions=react-server --import tsx tests/test-connection.test.ts",
+    "test:parse": "node --conditions=react-server --import tsx tests/parse-notice.test.ts"
   },
   "dependencies": {
     "next": "16.5.1",
