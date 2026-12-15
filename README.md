@@ -14,12 +14,11 @@
 
 ```bash
 npm install
-cp .env.example .env.local   # Windows: copy .env.example .env.local
-# 在 .env.local 中填入 DEEPSEEK_API_KEY
+cp .env.example .env.local   # 可选：调整超时/重试；不需要配置 AI Key
 npm run dev
 ```
 
-打开 <http://localhost:3000>。
+打开 <http://localhost:3000>，首次使用请进入 **/settings** 填写自己的 DeepSeek API Key。
 
 ## 常用脚本
 
@@ -49,17 +48,23 @@ public/             静态资源
 CLAUDE.md           开发规范与公共数据协议
 ```
 
-## 环境变量
+## AI Key（BYOK）
+
+本项目不保存服务端 AI Key。用户在 **/settings** 页面填写自己的 DeepSeek API Key：
+
+- Key 只保存在当前浏览器 `localStorage`（`campus-radar.ai-settings.v1`）。
+- 解析/测试请求时随请求发送，服务端只用于当次调用，不存储、不写日志。
+- 本期仅支持 DeepSeek，Base URL 固定为 `https://api.deepseek.com`。
+- 可随时在设置页清除 Key，或到 DeepSeek 控制台吊销。
+
+## 服务端环境变量
 
 | 变量 | 说明 |
 | --- | --- |
-| `DEEPSEEK_API_KEY` | DeepSeek API Key，仅服务端读取 |
-| `DEEPSEEK_BASE_URL` | 默认 `https://api.deepseek.com` |
-| `DEEPSEEK_MODEL` | 默认 `deepseek-flash` |
 | `DEEPSEEK_TIMEOUT_MS` | 单次请求超时，默认 `60000` |
 | `DEEPSEEK_MAX_RETRIES` | 自动重试次数，默认 `2` |
 
-> `.env.local` 已被 `.gitignore` 忽略；只提交 `.env.example`。禁止把真实 API Key 写进代码或提交到仓库。
+> `.env.local` 已被 `.gitignore` 忽略；只提交 `.env.example`。不要把任何真实 API Key 写进代码、文档或仓库。
 
 ## 协作规范
 

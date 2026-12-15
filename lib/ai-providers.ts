@@ -1,0 +1,49 @@
+import {
+  AI_PROVIDERS,
+  type AiProvider,
+  type AiProviderConfig,
+} from "@/types";
+
+/**
+ * AI 供应商预设。
+ *
+ * 本期只开放 DeepSeek；新增供应商时在这里补充预设，并同步后端 allowlist。
+ * Base URL 固定写死，前端不能传任意地址，避免服务端被当作 SSRF 代理。
+ */
+export type AiProviderPreset = {
+  id: AiProvider;
+  label: string;
+  baseURL: string;
+  defaultModel: string;
+  models: string[];
+};
+
+export const AI_PROVIDER_PRESETS: Record<AiProvider, AiProviderPreset> = {
+  deepseek: {
+    id: "deepseek",
+    label: "DeepSeek",
+    baseURL: "https://api.deepseek.com",
+    defaultModel: "deepseek-flash",
+    models: ["deepseek-flash", "deepseek-chat", "deepseek-reasoner"],
+  },
+};
+
+export function isSupportedAiProvider(value: string): value is AiProvider {
+  return (AI_PROVIDERS as readonly string[]).includes(value);
+}
+
+export function getAiProviderPreset(provider: AiProvider): AiProviderPreset {
+  return AI_PROVIDER_PRESETS[provider];
+}
+
+/** 去掉用户输入两侧空白；空模型回退到供应商默认模型。 */
+export function normalizeAiProviderConfig(
+  input: AiProviderConfig,
+): AiProviderConfig {
+  const preset = getAiProviderPreset(input.provider);
+  return {
+    provider: input.provider,
+    apiKey: input.apiKey.trim(),
+    model: input.model.trim() || preset.defaultModel,
+  };
+}

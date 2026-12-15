@@ -33,7 +33,9 @@ npm start          # 运行生产构建
 | 目录 / 文件 | 负责人 | 说明 |
 | --- | --- | --- |
 | `app/api/` | A 陈浩宁 | 后端 Route Handlers |
-| `lib/deepseek.ts` | A 陈浩宁 | DeepSeek 服务端封装 |
+| `lib/deepseek.ts` | A 陈浩宁 | DeepSeek 服务端封装（BYOK，运行时 Key） |
+| `lib/ai-providers.ts` | A 陈浩宁 | 供应商预设与 allowlist |
+| `app/api/ai/test-connection/route.ts` | A 陈浩宁 | 用户 Key/模型连接测试 |
 | `lib/schemas.ts` | A 陈浩宁 | Zod Schema（公共协议运行时校验） |
 | `types/index.ts` | A 陈浩宁 | 公共 TypeScript 类型 |
 | `docs/api.md` | A 陈浩宁 | API 接口说明 |
@@ -42,6 +44,7 @@ npm start          # 运行生产构建
 | `data/test-notices.ts` | B mijie_0223 | 测试通知集 |
 | `tests/ai-parser.test.ts` | B mijie_0223 | AI 解析测试 |
 | `app/page.tsx`、`app/parse/`、`app/tasks/`、`app/calendar/`、`app/history/` | C 2249025551 | 页面 |
+| `app/settings/`、`components/ai-settings-form.tsx`、`lib/ai-settings.ts` | C 2249025551 | AI 设置页与 Key 本地存储 |
 | `components/` | C 2249025551 | 前端组件 |
 | `lib/storage.ts` | C 2249025551 | localStorage 读写 |
 
@@ -61,6 +64,7 @@ npm start          # 运行生产构建
 5. AI 输出必须先通过 `aiNoticeParseSchema` 校验，再转换为 `Notice` / `Task[]`。
 6. 请求与响应必须通过 `parseNoticeRequestSchema` / `parseNoticeResponseSchema` 校验。
 7. B、C 不得擅自修改公共协议；需要变更时先与 A 确认，并同步更新类型、Schema、文档和测试。
+8. `ParseNoticeRequest` 必须包含 `ai: AiProviderConfig`；API Key 只用于当次调用，不得写入 `Notice` / `Task`、日志或错误响应。
 
 接口契约见 `docs/api.md`。
 
@@ -73,20 +77,24 @@ npm start          # 运行生产构建
 - 组件保持职责单一；业务逻辑放在 `lib/`，不要堆在页面组件里。
 - 文案使用中文；代码标识符使用英文。
 
-## DeepSeek 调用
+## DeepSeek 调用（BYOK）
 
 - 统一使用 `lib/deepseek.ts` 的 `requestDeepSeekJson` / `requestDeepSeekCompletion`，不要在业务代码里直接实例化 OpenAI 客户端。
+- 调用时传入运行时的 `AiProviderConfig`（来自用户请求）；**不要读取服务端 API Key 环境变量**。
+- 本期仅允许 `deepseek`；Base URL 由 `lib/ai-providers.ts` 固定，不能接受用户传入任意地址。
 - JSON 解析必须传入 Zod Schema 校验（如 `aiNoticeParseSchema`）。
 - 所有错误统一为 `DeepSeekError`，按 `docs/deepseek.md` 的映射表转换成 API 错误码。
 - 该模块带 `server-only`，禁止从客户端组件导入。
-- 日志只记录错误码、模型名、token 用量与耗时；不记录通知正文或 API Key。
+- 测试连接统一走 `POST /api/ai/test-connection`。
 
 ## 安全与配置
 
-- `DEEPSEEK_API_KEY` 只能出现在服务端环境变量中，不得暴露给浏览器。
+- API Key 由用户在 `/settings` 填写，仅保存在浏览器 `localStorage`；服务端只用于当次请求，不存储、不写日志、不回显。
+- 服务端不再需要 `DEEPSEEK_API_KEY`；只保留 `DEEPSEEK_TIMEOUT_MS`、`DEEPSEEK_MAX_RETRIES` 等非敏感配置。
 - `.env.local` 不提交；只提交 `.env.example`。
-- 不在日志中记录完整通知正文、用户隐私或 API Key。
+- 不在日志、错误信息、响应、URL 中记录完整通知正文、用户隐私或 API Key。
 - 禁止把真实密钥写进代码、测试或文档。
+- 解析/测试接口响应统一加 `Cache-Control: no-store`。
 
 ## 范围约束
 

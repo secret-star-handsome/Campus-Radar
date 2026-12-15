@@ -24,9 +24,30 @@ export type IsoDateTime = string;
 export const PRIORITIES = ["high", "medium", "low"] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
+/**
+ * AI 供应商。
+ * 本期仅开放 DeepSeek；类型保持可扩展，后端 allowlist 只放行 deepseek。
+ */
+export const AI_PROVIDERS = ["deepseek"] as const;
+export type AiProvider = (typeof AI_PROVIDERS)[number];
+
+/**
+ * 运行时 AI 供应商配置。
+ * API Key 由用户在浏览器填写，随请求发送；服务端只用于当次调用，不存储、不写日志。
+ */
+export type AiProviderConfig = {
+  provider: AiProvider;
+  apiKey: string;
+  model: string;
+};
+
 /** API 错误码。 */
 export const API_ERROR_CODES = [
   "INVALID_REQUEST",
+  "AI_CONFIG_MISSING",
+  "AI_PROVIDER_UNSUPPORTED",
+  "AI_AUTH_FAILED",
+  "AI_RATE_LIMITED",
   "UPSTREAM_ERROR",
   "EMPTY_MODEL_OUTPUT",
   "MODEL_OUTPUT_INVALID",
@@ -94,6 +115,8 @@ export type AiNoticeParse = {
 export type ParseNoticeRequest = {
   content: string;
   publishDate: DateOnly | null;
+  /** 用户自带 AI 配置；Key 不落服务端。 */
+  ai: AiProviderConfig;
 };
 
 /**
@@ -131,3 +154,18 @@ export type ApiFailure = {
 
 /** POST /api/parse-notice 响应。 */
 export type ParseNoticeResponse = ApiSuccess<ParseNoticeData> | ApiFailure;
+
+/** POST /api/ai/test-connection 请求体。 */
+export type TestConnectionRequest = AiProviderConfig;
+
+/** POST /api/ai/test-connection 成功数据。 */
+export type TestConnectionData = {
+  provider: AiProvider;
+  model: string;
+  latencyMs: number;
+};
+
+/** POST /api/ai/test-connection 响应。 */
+export type TestConnectionResponse =
+  | ApiSuccess<TestConnectionData>
+  | ApiFailure;

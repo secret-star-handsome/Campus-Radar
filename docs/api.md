@@ -12,6 +12,8 @@
 - 时间格式：`HH:mm`（24 小时制）；没有明确时间时必须为 `null`，禁止编造。
 - 时间戳格式：ISO 8601 UTC，例如 `2026-12-14T06:10:00.000Z`。
 - 一条通知可以产生多个行动事项（多个 `Task`）。
+- **AI Key（BYOK）**：API Key 由用户在浏览器设置页填写，随请求发送；服务端只用于当次调用，不存储、不写日志、不回显。本期仅支持 `deepseek`，Base URL 固定为 `https://api.deepseek.com`。
+- AI 相关响应统一加 `Cache-Control: no-store`。
 
 ## POST /api/parse-notice
 
@@ -22,7 +24,12 @@
 ```json
 {
   "content": "【通知原文】请有意参赛的同学于12月18日17:00前提交报名表……",
-  "publishDate": "2026-12-10"
+  "publishDate": "2026-12-10",
+  "ai": {
+    "provider": "deepseek",
+    "apiKey": "sk-用户自己的Key",
+    "model": "deepseek-flash"
+  }
 }
 ```
 
@@ -30,6 +37,7 @@
 | --- | --- | --- | --- |
 | `content` | `string` | 是 | 通知原文，去除首尾空白后长度 1–20000 字符 |
 | `publishDate` | `string \| null` | 是 | 通知发布日期，`YYYY-MM-DD`；没有发布日期时为 `null` |
+| `ai` | `AiProviderConfig` | 是 | 用户运行时 AI 配置；`provider` 仅允许 `deepseek`，`apiKey` 8–256 字符，`model` 1–128 字符 |
 
 ### 成功响应（HTTP 200）
 
@@ -94,14 +102,57 @@
 
 | 错误码 | HTTP 状态 | 触发场景 |
 | --- | --- | --- |
-| `INVALID_REQUEST` | 400 | 请求体缺失、正文为空或超长、日期格式错误 |
-| `UPSTREAM_ERROR` | 502 | DeepSeek 请求失败、超时或返回非 2xx |
+| `INVALID_REQUEST` | 400 | 请求体缺失、正文为空或超长、日期格式错误、AI 配置格式错误 |
+| `AI_CONFIG_MISSING` | 400 | 用户未填写 API Key |
+| `AI_PROVIDER_UNSUPPORTED` | 400 | provider 不是 `deepseek` |
+| `AI_AUTH_FAILED` | 401 | API Key 无效或无权限（上游 401/403） |
+| `AI_RATE_LIMITED` | 429 | 上游限流 |
+| `UPSTREAM_ERROR` | 502/504 | AI 请求失败、超时或返回非 2xx |
 | `EMPTY_MODEL_OUTPUT` | 502 | 模型返回空内容 |
 | `MODEL_OUTPUT_INVALID` | 502 | 模型输出不是合法 JSON，或不符合 Zod Schema |
 | `MODEL_OUTPUT_TRUNCATED` | 502 | 模型输出被截断（JSON 不完整） |
 | `INTERNAL_ERROR` | 500 | 服务端未预期错误 |
 
 > `details` 为可选字段，仅用于开发调试；不得包含完整通知正文、API Key 或其他敏感信息。生产环境建议只返回 `message`。
+
+## POST /api/ai/test-connection
+
+验证用户填写的 DeepSeek Key、模型与网络是否可用。请求体就是 `AiProviderConfig`：
+
+```json
+{
+  "provider": "deepseek",
+  "apiKey": "sk-用户自己的Key",
+  "model": "deepseek-flash"
+}
+```
+
+成功（HTTP 200）：
+
+```json
+{
+  "ok": true,
+  "data": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "latencyMs": 820
+  }
+}
+```
+
+失败时返回统一错误体，例如：
+
+```json
+{
+  "ok": false,
+  "error": {
+    "code": "AI_AUTH_FAILED",
+    "message": "API Key 无效或没有访问权限"
+  }
+}
+```
+
+服务端不会返回上游原始错误体、模型输出内容或完整 API Key。响应统一带 `Cache-Control: no-store`。
 
 ## 数据结构
 
@@ -166,6 +217,9 @@ AI 原始输出结构（`AiNoticeParse`）位于 `types/index.ts`，后端使用
 
 ## 安全要求
 
-- `DEEPSEEK_API_KEY` 只允许在服务端读取，不得出现在客户端代码、响应或日志中。
+- API Key 由用户在 `/settings` 填写，只保存在浏览器 `localStorage`；服务端只用于当次请求，不存储、不写日志、不回显。
+- 服务端不再读取或保存 `DEEPSEEK_API_KEY`；`.env.example` 只保留非敏感的超时/重试配置。
+- 本期仅允许 `deepseek`，Base URL 由服务端固定，不能接受用户传入任意地址。
 - `.env.local` 已被 `.gitignore` 忽略，只提交 `.env.example`。
 - 服务端不得记录用户通知正文；错误日志只记录错误码与必要元数据。
+- AI 相关响应统一加 `Cache-Control: no-store`。

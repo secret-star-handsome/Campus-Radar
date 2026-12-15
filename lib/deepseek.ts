@@ -4,18 +4,24 @@ import OpenAI from "openai";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import type { z } from "zod";
 
+import {
+  getAiProviderPreset,
+  isSupportedAiProvider,
+  normalizeAiProviderConfig,
+} from "@/lib/ai-providers";
+import type { AiProviderConfig } from "@/types";
+
 /**
- * DeepSeek 服务端封装。
+ * DeepSeek 服务端封装（BYOK）。
  *
  * 安全约定：
  * - 本模块只能被服务端代码导入（server-only 会在客户端构建时直接报错）。
- * - API Key 只从服务端环境变量读取，不写入日志、不返回给浏览器。
+ * - API Key 由用户在浏览器填写，随请求传入；服务端只用于当次调用，不存储、不写日志。
+ * - Base URL 由供应商预设固定，不接受用户传入任意地址。
  * - 不记录用户通知正文。
  */
 
 export const DEEPSEEK_DEFAULTS = {
-  baseURL: "https://api.deepseek.com",
-  model: "deepseek-flash",
   timeoutMs: 60_000,
   maxRetries: 2,
   temperature: 0.2,
@@ -24,6 +30,9 @@ export const DEEPSEEK_DEFAULTS = {
 export const DEEPSEEK_ERROR_CODES = [
   "CONFIG_MISSING",
   "CONFIG_INVALID",
+  "PROVIDER_UNSUPPORTED",
+  "AUTH_FAILED",
+  "RATE_LIMITED",
   "REQUEST_TIMEOUT",
   "REQUEST_ABORTED",
   "UPSTREAM_ERROR",
@@ -60,6 +69,7 @@ export class DeepSeekError extends Error {
 }
 
 export type DeepSeekConfig = {
+  provider: AiProviderConfig["provider"];
   apiKey: string;
   baseURL: string;
   model: string;
@@ -109,61 +119,50 @@ function readIntegerEnv(name: string, fallback: number, min: number): number {
   return value;
 }
 
-function assertHttpURL(value: string): string {
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "https:" && url.protocol !== "http:") {
-      throw new Error("unsupported protocol");
-    }
-  } catch {
+/**
+ * 把用户传入的 AI 配置解析成服务端调用配置。
+ * Provider 只允许预设中的值；Base URL 固定；Key 缺失时抛出 CONFIG_MISSING。
+ */
+export function resolveDeepSeekConfig(
+  input: AiProviderConfig,
+): DeepSeekConfig {
+  if (!isSupportedAiProvider(input.provider)) {
     throw new DeepSeekError(
-      "CONFIG_INVALID",
-      "DEEPSEEK_BASE_URL 必须是合法的 http(s) 地址",
+      "PROVIDER_UNSUPPORTED",
+      "暂不支持该 AI 供应商，本期仅支持 DeepSeek",
     );
   }
-  return value;
-}
 
-/** 当前进程是否已配置 API Key（用于健康检查，不读取或返回 Key 本身）。 */
-export function isDeepSeekConfigured(): boolean {
-  return Boolean(process.env.DEEPSEEK_API_KEY?.trim());
-}
-
-/**
- * 读取并校验 DeepSeek 环境变量。
- * 缺少 Key 时抛出 CONFIG_MISSING；数值或 URL 非法时抛出 CONFIG_INVALID。
- */
-export function getDeepSeekConfig(): DeepSeekConfig {
-  const apiKey = process.env.DEEPSEEK_API_KEY?.trim();
-  if (!apiKey) {
+  const normalized = normalizeAiProviderConfig(input);
+  if (!normalized.apiKey) {
     throw new DeepSeekError(
       "CONFIG_MISSING",
-      "缺少 DEEPSEEK_API_KEY，请在 .env.local 中配置后重启服务",
+      "缺少 API Key，请先在设置页填写",
     );
   }
 
-  const baseURL = assertHttpURL(
-    process.env.DEEPSEEK_BASE_URL?.trim() || DEEPSEEK_DEFAULTS.baseURL,
-  );
-  const model = process.env.DEEPSEEK_MODEL?.trim() || DEEPSEEK_DEFAULTS.model;
-  const timeoutMs = readIntegerEnv(
-    "DEEPSEEK_TIMEOUT_MS",
-    DEEPSEEK_DEFAULTS.timeoutMs,
-    1_000,
-  );
-  const maxRetries = readIntegerEnv(
-    "DEEPSEEK_MAX_RETRIES",
-    DEEPSEEK_DEFAULTS.maxRetries,
-    0,
-  );
+  const preset = getAiProviderPreset(normalized.provider);
 
-  return { apiKey, baseURL, model, timeoutMs, maxRetries };
+  return {
+    provider: normalized.provider,
+    apiKey: normalized.apiKey,
+    baseURL: preset.baseURL,
+    model: normalized.model,
+    timeoutMs: readIntegerEnv(
+      "DEEPSEEK_TIMEOUT_MS",
+      DEEPSEEK_DEFAULTS.timeoutMs,
+      1_000,
+    ),
+    maxRetries: readIntegerEnv(
+      "DEEPSEEK_MAX_RETRIES",
+      DEEPSEEK_DEFAULTS.maxRetries,
+      0,
+    ),
+  };
 }
 
 /** 创建 OpenAI 兼容客户端。不要把这个客户端或 apiKey 传给客户端组件。 */
-export function createDeepSeekClient(
-  config: DeepSeekConfig = getDeepSeekConfig(),
-): OpenAI {
+export function createDeepSeekClient(config: DeepSeekConfig): OpenAI {
   return new OpenAI({
     apiKey: config.apiKey,
     baseURL: config.baseURL,
@@ -176,13 +175,30 @@ function toDeepSeekError(error: unknown): DeepSeekError {
   if (error instanceof DeepSeekError) return error;
 
   if (error instanceof OpenAI.APIUserAbortError) {
-    return new DeepSeekError("REQUEST_ABORTED", "DeepSeek 请求已取消", {
+    return new DeepSeekError("REQUEST_ABORTED", "AI 请求已取消", {
       originalError: error,
     });
   }
 
   if (error instanceof OpenAI.APIConnectionTimeoutError) {
-    return new DeepSeekError("REQUEST_TIMEOUT", "DeepSeek 请求超时", {
+    return new DeepSeekError("REQUEST_TIMEOUT", "AI 请求超时", {
+      originalError: error,
+    });
+  }
+
+  if (
+    error instanceof OpenAI.AuthenticationError ||
+    error instanceof OpenAI.PermissionDeniedError
+  ) {
+    return new DeepSeekError("AUTH_FAILED", "API Key 无效或没有访问权限", {
+      status: error.status,
+      originalError: error,
+    });
+  }
+
+  if (error instanceof OpenAI.RateLimitError) {
+    return new DeepSeekError("RATE_LIMITED", "AI 请求过于频繁，请稍后再试", {
+      status: error.status,
       originalError: error,
     });
   }
@@ -191,12 +207,12 @@ function toDeepSeekError(error: unknown): DeepSeekError {
     const status = typeof error.status === "number" ? error.status : undefined;
     return new DeepSeekError(
       "UPSTREAM_ERROR",
-      status ? `DeepSeek 请求失败（HTTP ${status}）` : "DeepSeek 请求失败",
+      status ? `AI 请求失败（HTTP ${status}）` : "AI 请求失败",
       { status, originalError: error },
     );
   }
 
-  return new DeepSeekError("UPSTREAM_ERROR", "调用 DeepSeek 时发生未知错误", {
+  return new DeepSeekError("UPSTREAM_ERROR", "调用 AI 服务时发生未知错误", {
     originalError: error,
   });
 }
@@ -207,8 +223,9 @@ function toDeepSeekError(error: unknown): DeepSeekError {
  */
 export async function requestDeepSeekCompletion(
   request: DeepSeekCompletionRequest,
+  aiConfig: AiProviderConfig,
 ): Promise<DeepSeekCompletion> {
-  const config = getDeepSeekConfig();
+  const config = resolveDeepSeekConfig(aiConfig);
   const client = createDeepSeekClient(config);
 
   try {
@@ -267,11 +284,12 @@ export async function requestDeepSeekCompletion(
 export async function requestDeepSeekJson<T>(
   request: Omit<DeepSeekCompletionRequest, "jsonMode">,
   schema: z.ZodType<T>,
+  aiConfig: AiProviderConfig,
 ): Promise<DeepSeekJsonResult<T>> {
-  const completion = await requestDeepSeekCompletion({
-    ...request,
-    jsonMode: true,
-  });
+  const completion = await requestDeepSeekCompletion(
+    { ...request, jsonMode: true },
+    aiConfig,
+  );
 
   let parsed: unknown;
   try {
@@ -295,4 +313,30 @@ export async function requestDeepSeekJson<T>(
   }
 
   return { ...completion, data: result.data };
+}
+
+/**
+ * 最小连通性测试：发一条很短的用户消息，确认 Key、模型与网络可用。
+ * 不返回模型输出内容，只返回模型名与耗时。
+ */
+export async function testDeepSeekConnection(
+  aiConfig: AiProviderConfig,
+): Promise<{ model: string; latencyMs: number }> {
+  const config = resolveDeepSeekConfig(aiConfig);
+  const startedAt = Date.now();
+
+  await requestDeepSeekCompletion(
+    {
+      messages: [{ role: "user", content: "ping" }],
+      maxTokens: 8,
+      temperature: 0,
+      jsonMode: false,
+    },
+    aiConfig,
+  );
+
+  return {
+    model: config.model,
+    latencyMs: Date.now() - startedAt,
+  };
 }

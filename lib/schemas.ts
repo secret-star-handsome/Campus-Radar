@@ -1,17 +1,22 @@
 import { z } from "zod";
 
 import {
+  AI_PROVIDERS,
   API_ERROR_CODES,
   NOTICE_CONTENT_MAX_LENGTH,
   PRIORITIES,
   type AiActionItem,
   type AiNoticeParse,
+  type AiProviderConfig,
   type ApiErrorBody,
   type Notice,
   type ParseNoticeData,
   type ParseNoticeRequest,
   type ParseNoticeResponse,
   type Task,
+  type TestConnectionData,
+  type TestConnectionRequest,
+  type TestConnectionResponse,
 } from "@/types";
 
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -102,6 +107,21 @@ export const aiNoticeParseSchema = z.object({
   uncertainFields: z.array(z.string()).default([]),
 }) satisfies z.ZodType<AiNoticeParse>;
 
+/** 运行时 AI 供应商配置（Key 由用户提供，仅用于当次请求）。 */
+export const aiProviderConfigSchema = z.object({
+  provider: z.enum(AI_PROVIDERS),
+  apiKey: z
+    .string()
+    .trim()
+    .min(8, "API Key 至少 8 个字符")
+    .max(256, "API Key 过长"),
+  model: z
+    .string()
+    .trim()
+    .min(1, "模型名称不能为空")
+    .max(128, "模型名称过长"),
+}) satisfies z.ZodType<AiProviderConfig>;
+
 /** POST /api/parse-notice 请求体。 */
 export const parseNoticeRequestSchema = z.object({
   content: z
@@ -113,6 +133,7 @@ export const parseNoticeRequestSchema = z.object({
       `通知内容不能超过 ${NOTICE_CONTENT_MAX_LENGTH} 字`,
     ),
   publishDate: dateOnlySchema.nullable(),
+  ai: aiProviderConfigSchema,
 }) satisfies z.ZodType<ParseNoticeRequest>;
 
 /** POST /api/parse-notice 成功响应数据。 */
@@ -148,6 +169,35 @@ export const parseNoticeResponseSchema = z.discriminatedUnion("ok", [
   parseNoticeSuccessSchema,
   parseNoticeFailureSchema,
 ]) satisfies z.ZodType<ParseNoticeResponse>;
+
+/** POST /api/ai/test-connection 请求体。 */
+export const testConnectionRequestSchema =
+  aiProviderConfigSchema satisfies z.ZodType<TestConnectionRequest>;
+
+/** POST /api/ai/test-connection 成功数据。 */
+export const testConnectionDataSchema = z.object({
+  provider: z.enum(AI_PROVIDERS),
+  model: z.string().min(1),
+  latencyMs: z.number().nonnegative(),
+}) satisfies z.ZodType<TestConnectionData>;
+
+/** POST /api/ai/test-connection 成功响应。 */
+export const testConnectionSuccessSchema = z.object({
+  ok: z.literal(true),
+  data: testConnectionDataSchema,
+});
+
+/** POST /api/ai/test-connection 失败响应。 */
+export const testConnectionFailureSchema = z.object({
+  ok: z.literal(false),
+  error: apiErrorSchema,
+});
+
+/** POST /api/ai/test-connection 响应。 */
+export const testConnectionResponseSchema = z.discriminatedUnion("ok", [
+  testConnectionSuccessSchema,
+  testConnectionFailureSchema,
+]) satisfies z.ZodType<TestConnectionResponse>;
 
 /** 将 ZodError 转为便于记录和返回给调用方的单行文本。 */
 export function formatZodError(error: z.ZodError): string {
