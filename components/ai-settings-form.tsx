@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { Check, Eye, EyeOff, Loader2, Trash2, TriangleAlert } from "lucide-react";
 
 import { AI_PROVIDER_PRESETS } from "@/lib/ai-providers";
 import {
@@ -22,12 +22,16 @@ type TestConnectionResult =
   | { ok: true; data: { model: string; latencyMs: number } }
   | { ok: false; error: { message?: string } };
 
-const DEFAULT_PROVIDER: AiProviderConfig["provider"] = "deepseek";
+/**
+ * 供应商固定为 deepseek（2.10）。
+ *
+ * 用常量而非可选状态：本期只有一种供应商，直接禁用下拉比允许切换再校验更可靠，
+ * 也从根上满足「非 deepseek provider 无法提交」。
+ */
+const PROVIDER: AiProviderConfig["provider"] = "deepseek";
 
 export default function AiSettingsForm() {
   const savedSettings = useAiSettings();
-  const [provider, setProvider] =
-    useState<AiProviderConfig["provider"]>(DEFAULT_PROVIDER);
   const [apiKey, setApiKey] = useState("");
   const [model, setModel] = useState("");
   const [showKey, setShowKey] = useState(false);
@@ -37,11 +41,11 @@ export default function AiSettingsForm() {
     text: "",
   });
 
-  const preset = AI_PROVIDER_PRESETS[provider];
+  const preset = AI_PROVIDER_PRESETS[PROVIDER];
 
   function currentConfig(): AiProviderConfig {
     return {
-      provider,
+      provider: PROVIDER,
       apiKey: apiKey.trim() || savedSettings?.apiKey || "",
       model: model.trim() || savedSettings?.model || preset.defaultModel,
     };
@@ -130,162 +134,152 @@ export default function AiSettingsForm() {
   }
 
   return (
-    <div className="w-full max-w-xl space-y-8">
-      <header className="space-y-2">
-        <Link
-          href="/"
-          className="text-sm text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100"
+    <div className="space-y-5">
+      {/* 供应商：固定 DeepSeek，不可切换 */}
+      <div>
+        <label
+          htmlFor="ai-provider"
+          className="block text-sm font-medium text-zinc-700 dark:text-zinc-200"
         >
-          ← 返回首页
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          AI 设置
-        </h1>
-        <p className="text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-          使用你自己的 DeepSeek API Key。Key 只保存在当前浏览器，不会写入服务端存储或日志。
-        </p>
-      </header>
-
-      <section className="space-y-5 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="space-y-2">
-          <label
-            htmlFor="ai-provider"
-            className="block text-sm font-medium text-zinc-800 dark:text-zinc-200"
-          >
-            供应商
-          </label>
-          <select
-            id="ai-provider"
-            value={provider}
-            onChange={(event) => {
-              const next = event.target
-                .value as AiProviderConfig["provider"];
-              setProvider(next);
-              setModel(AI_PROVIDER_PRESETS[next].defaultModel);
-            }}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-          >
-            {Object.values(AI_PROVIDER_PRESETS).map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
-              </option>
-            ))}
-            <option disabled value="__more">
-              更多供应商（后续开放）
+          AI 供应商
+        </label>
+        <select
+          id="ai-provider"
+          value={PROVIDER}
+          disabled
+          className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+        >
+          {Object.values(AI_PROVIDER_PRESETS).map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.label}
             </option>
-          </select>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            本期仅开放 DeepSeek；Base URL 固定为 {preset.baseURL}。
-          </p>
-        </div>
+          ))}
+        </select>
+        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+          本期仅支持 DeepSeek，接口地址固定为 {preset.baseURL}
+        </p>
+      </div>
 
-        <div className="space-y-2">
-          <label
-            htmlFor="ai-api-key"
-            className="block text-sm font-medium text-zinc-800 dark:text-zinc-200"
-          >
-            API Key
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="ai-api-key"
-              type={showKey ? "text" : "password"}
-              value={apiKey}
-              onChange={(event) => setApiKey(event.target.value)}
-              placeholder={
-                savedSettings
-                  ? "留空则继续使用已保存的 Key"
-                  : "sk-..."
-              }
-              autoComplete="off"
-              spellCheck={false}
-              className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm text-zinc-900 outline-none focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-            />
-            <button
-              type="button"
-              onClick={() => setShowKey((value) => !value)}
-              className="rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            >
-              {showKey ? "隐藏" : "显示"}
-            </button>
-          </div>
-          {savedSettings ? (
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              已保存：{maskApiKey(savedSettings.apiKey)}
-            </p>
-          ) : null}
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            请勿在公共电脑保存；如怀疑泄露，请到 DeepSeek 控制台吊销并重新生成。
-          </p>
-        </div>
-
-        <div className="space-y-2">
-          <label
-            htmlFor="ai-model"
-            className="block text-sm font-medium text-zinc-800 dark:text-zinc-200"
-          >
-            模型
-          </label>
+      {/* API Key */}
+      <div>
+        <label
+          htmlFor="ai-api-key"
+          className="block text-sm font-medium text-zinc-700 dark:text-zinc-200"
+        >
+          API Key
+        </label>
+        <div className="mt-1.5 flex gap-2">
           <input
-            id="ai-model"
-            list="ai-model-options"
-            value={model || savedSettings?.model || preset.defaultModel}
-            onChange={(event) => setModel(event.target.value)}
-            placeholder={preset.defaultModel}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm text-zinc-900 outline-none focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+            id="ai-api-key"
+            type={showKey ? "text" : "password"}
+            value={apiKey}
+            onChange={(event) => setApiKey(event.target.value)}
+            placeholder={savedSettings ? "留空则继续使用已保存的 Key" : "sk-..."}
+            autoComplete="off"
+            spellCheck={false}
+            className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm dark:border-zinc-700 dark:bg-zinc-950"
           />
-          <datalist id="ai-model-options">
-            {preset.models.map((item) => (
-              <option key={item} value={item} />
-            ))}
-          </datalist>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            默认 {preset.defaultModel}；如账号不支持，可改为 deepseek-chat 或 deepseek-reasoner。
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
           <button
             type="button"
-            onClick={handleTestConnection}
-            disabled={busy !== null}
-            className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            onClick={() => setShowKey((v) => !v)}
+            aria-label={showKey ? "隐藏 Key" : "显示 Key"}
+            className="shrink-0 rounded-lg border border-zinc-300 px-3 py-2 text-sm hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
           >
-            {busy === "test" ? "测试中…" : "测试连接"}
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={busy !== null}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-          >
-            {busy === "save" ? "保存中…" : "保存"}
-          </button>
-          <button
-            type="button"
-            onClick={handleClear}
-            disabled={busy !== null}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-950"
-          >
-            清除
+            {showKey ? <EyeOff size={15} /> : <Eye size={15} />}
           </button>
         </div>
-
-        {feedback.text ? (
-          <p
-            role="status"
-            className={
-              feedback.kind === "error"
-                ? "text-sm text-red-600 dark:text-red-400"
-                : feedback.kind === "success"
-                  ? "text-sm text-emerald-600 dark:text-emerald-400"
-                  : "text-sm text-zinc-600 dark:text-zinc-400"
-            }
-          >
-            {feedback.text}
+        {savedSettings !== null && (
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            已保存：<span className="font-mono">{maskApiKey(savedSettings.apiKey)}</span>
           </p>
-        ) : null}
-      </section>
+        )}
+      </div>
+
+      {/* 模型 */}
+      <div>
+        <label
+          htmlFor="ai-model"
+          className="block text-sm font-medium text-zinc-700 dark:text-zinc-200"
+        >
+          模型
+        </label>
+        <input
+          id="ai-model"
+          list="ai-model-options"
+          value={model || savedSettings?.model || preset.defaultModel}
+          onChange={(event) => setModel(event.target.value)}
+          placeholder={preset.defaultModel}
+          className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm dark:border-zinc-700 dark:bg-zinc-950"
+        />
+        <datalist id="ai-model-options">
+          {preset.models.map((item) => (
+            <option key={item} value={item} />
+          ))}
+        </datalist>
+        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+          默认 {preset.defaultModel}；如账号不支持，可改为 deepseek-chat 或 deepseek-reasoner。
+        </p>
+      </div>
+
+      {/* 操作 */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={busy !== null}
+          className="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+        >
+          {busy === "save" ? "保存中…" : "保存"}
+        </button>
+        <button
+          type="button"
+          onClick={handleTestConnection}
+          disabled={busy !== null}
+          className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 px-4 py-2 text-sm hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+        >
+          {busy === "test" ? (
+            <Loader2 size={14} className="animate-spin" />
+          ) : (
+            <Check size={14} />
+          )}
+          测试连接
+        </button>
+        <button
+          type="button"
+          onClick={handleClear}
+          disabled={busy !== null}
+          className="ml-auto inline-flex items-center gap-1 rounded-full border border-rose-300 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900 dark:hover:bg-rose-950/50"
+        >
+          <Trash2 size={14} />
+          清除 Key
+        </button>
+      </div>
+
+      {/* 反馈 */}
+      {feedback.text.length > 0 && (
+        <p
+          role="status"
+          className={`rounded-lg px-3 py-2 text-sm ${
+            feedback.kind === "error"
+              ? "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+              : feedback.kind === "success"
+                ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                : "bg-zinc-50 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+          }`}
+        >
+          {feedback.text}
+        </p>
+      )}
+
+      {/* 安全提示 */}
+      <div className="flex gap-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <TriangleAlert size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+        <div className="space-y-1">
+          <p>Key 只保存在当前浏览器的 localStorage，不会上传到服务器保存。</p>
+          <p>解析通知时 Key 会随该次请求发给服务端调用一次 AI，用完即弃、不写日志。</p>
+          <p>请勿在公共电脑保存；如怀疑泄露，请到 DeepSeek 控制台吊销并重新生成。</p>
+        </div>
+      </div>
     </div>
   );
 }

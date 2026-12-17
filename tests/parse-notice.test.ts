@@ -68,18 +68,18 @@ const validAi = {
       title: "提交报名表",
       deadlineDate: "2026-12-18",
       deadlineTime: "17:00",
-      priority: "high",
+      priority: "medium",
       requirements: ["填写报名表"],
-      evidence: ["请于12月18日17:00前提交报名表"],
+      evidence: ["请于2026年12月18日17:00前提交报名表"],
       uncertainFields: [],
     },
     {
       title: "填写问卷",
       deadlineDate: null,
       deadlineTime: null,
-      priority: "medium",
+      priority: "low",
       requirements: [],
-      evidence: ["请填写问卷"],
+      evidence: ["并填写问卷"],
       uncertainFields: [
         "actionItems[1].deadlineDate: 原文未指定截止日期",
       ],
@@ -202,8 +202,9 @@ async function main() {
     assert.equal(ok.body.data?.tasks?.length, 2);
     assert.equal(ok.body.data?.tasks?.[0].title, "提交报名表");
     assert.equal(ok.body.data?.tasks?.[0].deadlineDate, "2026-12-18");
-    assert.equal(ok.body.data?.tasks?.[0].priority, "high");
+    assert.equal(ok.body.data?.tasks?.[0].priority, "medium");
     assert.equal(ok.body.data?.tasks?.[1].deadlineDate, null);
+    assert.equal(ok.body.data?.tasks?.[1].priority, "low");
     assert.equal(
       ok.body.data?.tasks?.[0].noticeId,
       ok.body.data?.notice?.id,
