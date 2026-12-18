@@ -1,0 +1,27 @@
+{
+  "noticeTitle": "关于举办2026年秋季学期讲堂的通知",
+  "category": "讲座报告",
+  "targetAudience": "各位同学；有意参加的同学",
+  "summary": "学校将于近期举办2026年秋季学期讲堂，具体时间和主讲人尚待后续通知，请有意参加的同学关注后续通知。",
+  "actionItems": [
+    {
+      "title": "关注讲堂后续通知",
+      "deadlineDate": null,
+      "deadlineTime": null,
+      "priority": "low",
+      "requirements": ["关注后续通知"],
+      "evidence": ["讲堂将于近期举行，请有意参加的同学关注后续通知。"],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 原文表述为「近期」，无法确定具体日期"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "其他：原文仅写「主办方」，未给出具体主办单位",
+    "其他：主讲人将于活动前公布"
+  ],
+  "uncertainFields": [
+    "generalInformation: 原文仅写「主办方」，未写明具体单位",
+    "category: 原文未明确分类，按讲堂归入「讲座报告」"
+  ]
+}

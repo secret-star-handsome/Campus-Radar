@@ -1,0 +1,35 @@
+{
+  "noticeTitle": "关于招募2026年校园开放日志愿者的通知",
+  "category": "校园活动",
+  "targetAudience": "各位同学",
+  "summary": "校团委招募2026年校园开放日学生志愿者，岗位包括校园引导、咨询答疑与秩序维护；请到校团委办公室登记报名并说明意向岗位和可参与时段。",
+  "actionItems": [
+    {
+      "title": "到校团委办公室登记报名志愿者",
+      "deadlineDate": null,
+      "deadlineTime": null,
+      "priority": "low",
+      "requirements": [
+        "到校团委办公室登记报名",
+        "说明意向岗位",
+        "说明可参与时段"
+      ],
+      "evidence": [
+        "请到校团委办公室登记报名，说明意向岗位和可参与时段。"
+      ],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 原文未给出报名截止日期"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "地点：校团委办公室",
+    "主办：校团委",
+    "其他：招募岗位包括校园引导、咨询答疑、秩序维护",
+    "其他：志愿者将获得志愿服务时长认定",
+    "其他：具体服务安排另行通知"
+  ],
+  "uncertainFields": [
+    "category: 原文未明确分类，按招募志愿服务归入「校园活动」"
+  ]
+}

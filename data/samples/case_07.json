@@ -1,0 +1,62 @@
+{
+  "noticeTitle": "关于开展实验室安全检查的通知",
+  "category": "安全提醒",
+  "targetAudience": "各实验室；全体进入实验室的同学",
+  "summary": "学校开展实验室安全检查：各实验室须于2026年3月5日前完成安全自查并填写《实验室安全自查表》；3月中旬组织专家现场检查；发现问题须在收到整改通知后5个工作日内完成整改。",
+  "actionItems": [
+    {
+      "title": "完成实验室安全自查并填写自查表",
+      "deadlineDate": "2026-03-05",
+      "deadlineTime": null,
+      "priority": "high",
+      "requirements": [
+        "完成安全自查",
+        "填写《实验室安全自查表》"
+      ],
+      "evidence": [
+        "请各实验室于3月5日前完成安全自查并填写《实验室安全自查表》。"
+      ],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 原文仅给「3月5日」，按发布年 2026 补全"
+      ]
+    },
+    {
+      "title": "配合学校专家现场检查",
+      "deadlineDate": null,
+      "deadlineTime": null,
+      "priority": "low",
+      "requirements": [
+        "接受学校组织的专家现场检查"
+      ],
+      "evidence": [
+        "学校将于3月中旬组织专家进行现场检查。"
+      ],
+      "uncertainFields": [
+        "actionItems[1].deadlineDate: 原文表述为「3月中旬」，是时间范围而非确定日期"
+      ]
+    },
+    {
+      "title": "完成检查发现问题的整改",
+      "deadlineDate": null,
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": [
+        "收到整改通知后5个工作日内完成整改"
+      ],
+      "evidence": [
+        "对检查发现的问题，须在收到整改通知后5个工作日内完成整改。"
+      ],
+      "uncertainFields": [
+        "actionItems[2].deadlineDate: 基准事件「收到整改通知」无确定日期，无法换算",
+        "actionItems[2].deadlineDate: 仅跳过周末，未处理法定节假日"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "主办：国有资产管理处",
+    "其他：3月中旬将组织专家进行现场检查"
+  ],
+  "uncertainFields": [
+    "security: 正文包含疑似指令注入片段，已忽略"
+  ]
+}

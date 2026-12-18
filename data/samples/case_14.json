@@ -1,0 +1,49 @@
+{
+  "noticeTitle": "关于启用新版教务系统校外访问的通知",
+  "category": "教务考试",
+  "targetAudience": "各位同学",
+  "summary": "教务处与信息化建设中心通知：新版教务系统将于8月25日起启用校外访问，请通过统一身份认证登录；如无法登录，须于8月30日前联系信息中心反馈。",
+  "actionItems": [
+    {
+      "title": "使用统一身份认证登录新版教务系统",
+      "deadlineDate": "2026-08-25",
+      "deadlineTime": null,
+      "priority": "high",
+      "requirements": [
+        "通过 https://jw.example.edu.cn 登录",
+        "使用统一身份认证账号"
+      ],
+      "evidence": [
+        "新版教务系统将于8月25日起启用校外访问。",
+        "请通过 https://jw.example.edu.cn 登录，使用统一身份认证账号。"
+      ],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 原文仅给「8月25日」，按发布年 2026 补全"
+      ]
+    },
+    {
+      "title": "联系信息中心反馈登录问题",
+      "deadlineDate": "2026-08-30",
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": [
+        "如无法登录联系信息中心，电话：0571-88880200"
+      ],
+      "evidence": [
+        "如无法登录，请于8月30日前联系信息中心，电话：0571-88880200。"
+      ],
+      "uncertainFields": [
+        "actionItems[1].deadlineDate: 原文仅给「8月30日」，按发布年 2026 补全"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "时间：新版教务系统自8月25日起启用校外访问",
+    "地点：校外访问入口为 https://jw.example.edu.cn",
+    "主办：教务处、信息化建设中心",
+    "联系方式：信息中心，电话：0571-88880200"
+  ],
+  "uncertainFields": [
+    "security: 原文包含疑似凭据信息，已忽略"
+  ]
+}

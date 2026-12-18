@@ -1,0 +1,34 @@
+{
+  "noticeTitle": "关于东区宿舍楼停电的通知",
+  "category": "生活服务",
+  "targetAudience": "东区宿舍楼全体同学",
+  "summary": "后勤保障处通知：因东区变电所检修，10月15日8:00至17:00东区宿舍楼将停电，请同学们提前准备并妥善保存电子设备中的数据。",
+  "actionItems": [
+    {
+      "title": "做好停电前的准备工作",
+      "deadlineDate": "2026-10-15",
+      "deadlineTime": "08:00",
+      "priority": "high",
+      "requirements": [
+        "妥善保存电子设备中的数据",
+        "提前做好停电准备"
+      ],
+      "evidence": [
+        "因东区变电所检修，10月15日8:00至17:00东区宿舍楼将停电。",
+        "请同学们提前做好准备，妥善保存电子设备中的数据。"
+      ],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 原文未写年份，按发布年 2026 补全"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "时间：停电时间为10月15日8:00至17:00",
+    "地点：东区宿舍楼",
+    "主办：后勤保障处",
+    "其他：因东区变电所检修导致停电"
+  ],
+  "uncertainFields": [
+    "noticeTitle: 原文无明确标题，按正文首句概括"
+  ]
+}

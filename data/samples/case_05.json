@@ -1,0 +1,46 @@
+{
+  "noticeTitle": "关于开展2027届毕业生就业推荐表填写工作的通知",
+  "category": "实习就业",
+  "targetAudience": "2027届全体毕业生",
+  "summary": "就业指导中心通知2027届毕业生如实填写《毕业生就业推荐表》，不得涂改，并于2027年1月15日前将纸质版交至所在学院就业指导办公室。",
+  "actionItems": [
+    {
+      "title": "填写《毕业生就业推荐表》",
+      "deadlineDate": "2027-01-15",
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": [
+        "如实填写，不得涂改"
+      ],
+      "evidence": [
+        "请如实填写《毕业生就业推荐表》，不得涂改。",
+        "请于1月15日前将纸质版推荐表交至所在学院就业指导办公室。"
+      ],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 原文仅给「1月15日」，按发布年 2026 补全后早于发布日期，年份进位为 2027"
+      ]
+    },
+    {
+      "title": "提交纸质版推荐表至学院就业指导办公室",
+      "deadlineDate": "2027-01-15",
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": [
+        "纸质版推荐表",
+        "交至所在学院就业指导办公室"
+      ],
+      "evidence": [
+        "请于1月15日前将纸质版推荐表交至所在学院就业指导办公室。"
+      ],
+      "uncertainFields": [
+        "actionItems[1].deadlineDate: 原文仅给「1月15日」，按发布年 2026 补全后早于发布日期，年份进位为 2027"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "地点：提交纸质版推荐表的地点为所在学院就业指导办公室",
+    "主办：就业指导中心",
+    "其他：推荐表是求职的重要材料，请认真对待"
+  ],
+  "uncertainFields": []
+}

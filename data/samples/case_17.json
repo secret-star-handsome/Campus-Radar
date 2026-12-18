@@ -1,0 +1,25 @@
+{
+  "noticeTitle": "关于开展2026年防灾减灾宣传活动的通知",
+  "category": "安全提醒",
+  "targetAudience": "各位同学",
+  "summary": "保卫处通知开展2026年防灾减灾宣传活动，活动形式为主题讲座与应急疏散演练；请按时到场参加，活动结束后组织签到。",
+  "actionItems": [
+    {
+      "title": "参加防灾减灾宣传活动",
+      "deadlineDate": null,
+      "deadlineTime": null,
+      "priority": "low",
+      "requirements": ["按时到场参加", "活动结束后参加签到"],
+      "evidence": ["请按时到场参加，活动结束后将组织签到。"],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 原文未给出活动日期"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "主办：保卫处",
+    "其他：活动形式为主题讲座与应急疏散演练",
+    "其他：请穿着便于活动的衣物，听从现场老师指挥"
+  ],
+  "uncertainFields": []
+}

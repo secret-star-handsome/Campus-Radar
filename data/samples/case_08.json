@@ -1,0 +1,63 @@
+{
+  "noticeTitle": "关于开展2026年春季学期期中教学检查的通知",
+  "category": "教务考试",
+  "targetAudience": "各教学单位；承担本科课程的教师；全体本科生",
+  "summary": "学校开展期中教学检查：承担本科课程的教师须于2026年4月20日前提交教学进度表和期中教学自查报告；全体本科生须于2026年4月15日前完成期中教学评价；各学院须于2026年4月25日前组织学生座谈会并报送会议纪要。",
+  "actionItems": [
+    {
+      "title": "提交教学进度表和期中教学自查报告",
+      "deadlineDate": "2026-04-20",
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": [
+        "提交本学期教学进度表",
+        "提交期中教学自查报告",
+        "教学进度表须经系主任审核签字"
+      ],
+      "evidence": [
+        "承担本科课程的教师须于4月20日前提交本学期教学进度表和期中教学自查报告。",
+        "教学进度表须经系主任审核签字。"
+      ],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 原文仅给「4月20日」，按发布年 2026 补全"
+      ]
+    },
+    {
+      "title": "完成期中教学评价",
+      "deadlineDate": "2026-04-15",
+      "deadlineTime": null,
+      "priority": "high",
+      "requirements": [
+        "在教务系统首页完成期中教学评价"
+      ],
+      "evidence": [
+        "全体本科生请于4月15日前完成期中教学评价，评价入口在教务系统首页。"
+      ],
+      "uncertainFields": [
+        "actionItems[1].deadlineDate: 原文仅给「4月15日」，按发布年 2026 补全"
+      ]
+    },
+    {
+      "title": "组织学生座谈会并报送会议纪要",
+      "deadlineDate": "2026-04-25",
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": [
+        "各学院组织一次学生座谈会",
+        "将会议纪要报教务处"
+      ],
+      "evidence": [
+        "各学院须在4月25日前组织一次学生座谈会，并将会议纪要报教务处。"
+      ],
+      "uncertainFields": [
+        "actionItems[2].deadlineDate: 原文仅给「4月25日」，按发布年 2026 补全"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "主办：教务处",
+    "对象：承担本科课程的教师、全体本科生、各教学单位",
+    "其他：期中教学评价入口在教务系统首页"
+  ],
+  "uncertainFields": []
+}

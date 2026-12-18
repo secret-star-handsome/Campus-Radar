@@ -1,0 +1,33 @@
+{
+  "noticeTitle": "关于开展2026年秋季学期图书借阅清零的通知",
+  "category": "生活服务",
+  "targetAudience": "各位读者",
+  "summary": "图书馆通知：请于10月9日前归还所借图书；所借图书如有遗失须按原价赔偿。",
+  "actionItems": [
+    {
+      "title": "归还所借图书",
+      "deadlineDate": "2026-10-09",
+      "deadlineTime": null,
+      "priority": "low",
+      "requirements": ["归还所借图书"],
+      "evidence": ["为做好新学期图书整理工作，请于10月9日前归还所借图书。"],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 原文未写年份，按发布年 2026 补全"
+      ]
+    },
+    {
+      "title": "遗失图书按原价赔偿",
+      "deadlineDate": null,
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": ["所借图书如有遗失，须按原价赔偿"],
+      "evidence": ["所借图书如有遗失，须按原价赔偿。"],
+      "uncertainFields": []
+    }
+  ],
+  "generalInformation": [
+    "主办：图书馆",
+    "其他：为做好新学期图书整理工作"
+  ],
+  "uncertainFields": []
+}

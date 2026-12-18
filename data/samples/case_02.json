@@ -1,0 +1,77 @@
+{
+  "noticeTitle": "关于开展2026年暑期社会实践活动的通知",
+  "category": "校园活动",
+  "targetAudience": "各位同学；组队参与，每队3至5人",
+  "summary": "校团委开展2026年暑期社会实践活动：本周五17:00前提交报名表，下周三前完成组队，3个工作日内提交立项材料，并参加下周一14:30的动员大会。",
+  "actionItems": [
+    {
+      "title": "填写并提交暑期社会实践报名表",
+      "deadlineDate": "2026-06-12",
+      "deadlineTime": "17:00",
+      "priority": "high",
+      "requirements": [
+        "填写报名表",
+        "提交至学院团委"
+      ],
+      "evidence": [
+        "请于本周五17:00前填写报名表并提交至学院团委。"
+      ],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 按 publish_date 2026-06-10（周三）换算，「本周五」→ 2026-06-12"
+      ]
+    },
+    {
+      "title": "完成暑期社会实践队伍组建",
+      "deadlineDate": "2026-06-17",
+      "deadlineTime": null,
+      "priority": "high",
+      "requirements": [
+        "每队3至5人"
+      ],
+      "evidence": [
+        "下周三前完成队伍组建，每队3至5人。"
+      ],
+      "uncertainFields": [
+        "actionItems[1].deadlineDate: 按 publish_date 2026-06-10（周三）换算，「下周三」→ 2026-06-17"
+      ]
+    },
+    {
+      "title": "提交实践项目立项材料",
+      "deadlineDate": "2026-06-15",
+      "deadlineTime": null,
+      "priority": "high",
+      "requirements": [
+        "《实践项目立项书》",
+        "《安全承诺书》"
+      ],
+      "evidence": [
+        "请于3个工作日内提交《实践项目立项书》和《安全承诺书》。"
+      ],
+      "uncertainFields": [
+        "actionItems[2].deadlineDate: 按 publish_date 2026-06-10（周三）换算，「3个工作日内」→ 2026-06-15",
+        "actionItems[2].deadlineDate: 仅跳过周末，未处理法定节假日"
+      ]
+    },
+    {
+      "title": "参加暑期社会实践动员大会",
+      "deadlineDate": "2026-06-15",
+      "deadlineTime": "14:30",
+      "priority": "high",
+      "requirements": [
+        "全体参与者参加"
+      ],
+      "evidence": [
+        "全体参与者须参加下周一下午2:30举行的动员大会，地点为大学生活动中心301。"
+      ],
+      "uncertainFields": [
+        "actionItems[3].deadlineDate: 按 publish_date 2026-06-10（周三）换算，「下周一」→ 2026-06-15"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "地点：动员大会的举办地点为大学生活动中心301",
+    "联系方式：李老师，电话：0571-88880002",
+    "主办：校团委"
+  ],
+  "uncertainFields": []
+}

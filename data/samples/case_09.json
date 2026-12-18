@@ -1,0 +1,78 @@
+{
+  "noticeTitle": "关于2027届本科毕业论文（设计）工作安排的通知",
+  "category": "教务考试",
+  "targetAudience": "2027届全体本科毕业生",
+  "summary": "教务处安排2027届本科毕业论文工作：2026年9月20日前完成选题并确定指导教师，10月1日前提交经指导教师审阅的初稿，10月20日前提交终稿及查重报告（重复率不超过15%），答辩时间另行通知。",
+  "actionItems": [
+    {
+      "title": "完成毕业论文选题并确定指导教师",
+      "deadlineDate": "2026-09-20",
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": [
+        "完成选题",
+        "确定指导教师"
+      ],
+      "evidence": [
+        "请于9月20日前完成选题并确定指导教师。"
+      ],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 原文仅给「9月20日」，按发布年 2026 补全"
+      ]
+    },
+    {
+      "title": "提交论文初稿",
+      "deadlineDate": "2026-10-01",
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": [
+        "论文初稿",
+        "初稿须经指导教师审阅并签署意见"
+      ],
+      "evidence": [
+        "请于10月1日前提交论文初稿，初稿须经指导教师审阅并签署意见。"
+      ],
+      "uncertainFields": [
+        "actionItems[1].deadlineDate: 原文仅给「10月1日」，按发布年 2026 补全"
+      ]
+    },
+    {
+      "title": "提交论文终稿及查重报告",
+      "deadlineDate": "2026-10-20",
+      "deadlineTime": null,
+      "priority": "low",
+      "requirements": [
+        "论文终稿",
+        "《论文查重报告》",
+        "终稿重复率不得超过15%"
+      ],
+      "evidence": [
+        "请于10月20日前提交论文终稿及《论文查重报告》，终稿重复率不得超过15%。"
+      ],
+      "uncertainFields": [
+        "actionItems[2].deadlineDate: 原文仅给「10月20日」，按发布年 2026 补全"
+      ]
+    },
+    {
+      "title": "参加毕业论文答辩",
+      "deadlineDate": null,
+      "deadlineTime": null,
+      "priority": "low",
+      "requirements": [
+        "关注答辩时间通知"
+      ],
+      "evidence": [
+        "答辩时间另行通知。"
+      ],
+      "uncertainFields": [
+        "actionItems[3].deadlineDate: 原文表述为「另行通知」，无法确定具体日期"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "主办：教务处",
+    "对象：2027届全体本科毕业生",
+    "其他：答辩时间另行通知"
+  ],
+  "uncertainFields": []
+}

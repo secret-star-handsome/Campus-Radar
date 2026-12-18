@@ -1,22 +1,11 @@
-import { randomUUID } from "node:crypto";
-
 import { NextResponse } from "next/server";
 
-import {
-  NOTICE_PARSE_SYSTEM_PROMPT,
-  PromptCredentialError,
-  buildNoticeParseUserMessage,
-} from "@/lib/ai-prompt";
+import { PromptCredentialError } from "@/lib/ai-prompt";
+import { parseNoticeWithAi } from "@/lib/ai-parser";
 import { isSupportedAiProvider } from "@/lib/ai-providers";
-import { DeepSeekError, requestDeepSeekJson } from "@/lib/deepseek";
-import { aiNoticeParseSchema, parseNoticeRequestSchema } from "@/lib/schemas";
-import type {
-  AiNoticeParse,
-  ApiErrorCode,
-  ParseNoticeData,
-  ParseNoticeResponse,
-  Task,
-} from "@/types";
+import { DeepSeekError } from "@/lib/deepseek";
+import { parseNoticeRequestSchema } from "@/lib/schemas";
+import type { ApiErrorCode, ParseNoticeResponse } from "@/types";
 
 function json(body: ParseNoticeResponse, status = 200) {
   return NextResponse.json(body, {
@@ -87,27 +76,6 @@ function mapDeepSeekError(error: DeepSeekError): {
         message: "AI 服务暂时不可用，请稍后重试",
       };
   }
-}
-
-function toTasks(
-  ai: AiNoticeParse,
-  noticeId: string,
-  createdAt: string,
-): Task[] {
-  return ai.actionItems.map((item) => ({
-    id: randomUUID(),
-    noticeId,
-    title: item.title,
-    category: ai.category,
-    deadlineDate: item.deadlineDate,
-    deadlineTime: item.deadlineTime,
-    priority: item.priority,
-    requirements: item.requirements,
-    evidence: item.evidence,
-    uncertainFields: item.uncertainFields,
-    completed: false,
-    createdAt,
-  }));
 }
 
 export async function POST(request: Request) {
@@ -202,44 +170,22 @@ export async function POST(request: Request) {
   }
 
   try {
-    const userMessage = buildNoticeParseUserMessage({
+    // 统一走 parseNoticeWithAi（内部 = buildNoticeParseUserMessage + requestDeepSeekJson
+    // + schema 校验 + normalizeNoticeParse），避免 route 与 2.2 两套调用漂移。
+    const result = await parseNoticeWithAi({
       content: parsed.data.content,
       publishDate: parsed.data.publishDate,
+      ai: parsed.data.ai,
     });
 
-    const result = await requestDeepSeekJson<AiNoticeParse>(
-      {
-        messages: [
-          { role: "system", content: NOTICE_PARSE_SYSTEM_PROMPT },
-          { role: "user", content: userMessage },
-        ],
-        temperature: 0.2,
-        maxTokens: 8000,
-      },
-      aiNoticeParseSchema,
-      parsed.data.ai,
-    );
+    if (result.meta.warnings.length > 0) {
+      console.warn(
+        "[parse-notice] normalized",
+        JSON.stringify({ count: result.meta.warnings.length }),
+      );
+    }
 
-    const now = new Date().toISOString();
-    const noticeId = randomUUID();
-
-    const data: ParseNoticeData = {
-      notice: {
-        id: noticeId,
-        title: result.data.noticeTitle,
-        content: parsed.data.content,
-        publishDate: parsed.data.publishDate,
-        category: result.data.category,
-        summary: result.data.summary,
-        parsedAt: now,
-      },
-      targetAudience: result.data.targetAudience,
-      generalInformation: result.data.generalInformation,
-      uncertainFields: result.data.uncertainFields,
-      tasks: toTasks(result.data, noticeId, now),
-    };
-
-    return json({ ok: true, data });
+    return json({ ok: true, data: result.data });
   } catch (error) {
     if (error instanceof PromptCredentialError) {
       return json(

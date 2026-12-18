@@ -1,0 +1,40 @@
+{
+  "noticeTitle": "关于开展2026年冬季长跑活动的通知",
+  "category": "校园活动",
+  "targetAudience": "各位同学；参赛者须完成体检",
+  "summary": "体育部举办2026年冬季长跑活动：登录体育部系统填报报名，报名截止时间原文先后出现11月10日与11月18日两种表述，以更具体且后出现的11月18日为准；参赛者须于11月20日前完成体检。",
+  "actionItems": [
+    {
+      "title": "登录体育部系统填报冬季长跑报名",
+      "deadlineDate": "2026-11-18",
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": ["登录体育部系统填报"],
+      "evidence": [
+        "报名截止时间为11月10日。",
+        "请登录体育部系统填报，报名截止时间为11月18日。"
+      ],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 原文未写年份，按发布年 2026 补全",
+        "actionItems[0].deadlineDate: 原文先后出现「11月10日」与「11月18日」两个互斥表述，采信更具体且后出现的 11-18"
+      ]
+    },
+    {
+      "title": "完成参赛体检",
+      "deadlineDate": "2026-11-20",
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": ["参赛者完成体检"],
+      "evidence": ["参赛者须于11月20日前完成体检。"],
+      "uncertainFields": [
+        "actionItems[1].deadlineDate: 原文未写年份，按发布年 2026 补全"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "主办：体育部",
+    "其他：报名通过体育部系统填报",
+    "其他：原文对报名截止时间存在矛盾表述，已按规则采信后出现的完整日期"
+  ],
+  "uncertainFields": []
+}

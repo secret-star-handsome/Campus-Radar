@@ -1,0 +1,44 @@
+{
+  "noticeTitle": "关于开展端午文化活动的通知",
+  "category": "校园活动",
+  "targetAudience": "各位同学；志愿者另行报名",
+  "summary": "校团委开展端午文化活动：本周五前报名参加包粽子体验活动，报名志愿者须于下周三前到团委办公室确认排班。",
+  "actionItems": [
+    {
+      "title": "报名参加包粽子体验活动",
+      "deadlineDate": null,
+      "deadlineTime": null,
+      "priority": "low",
+      "requirements": [
+        "报名参加包粽子体验活动"
+      ],
+      "evidence": [
+        "请于本周五前报名参加包粽子体验活动。"
+      ],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 「本周五」换算结果早于发布日期，无法确定指向哪天"
+      ]
+    },
+    {
+      "title": "到团委办公室确认志愿者排班",
+      "deadlineDate": "2026-06-24",
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": [
+        "报名志愿者到团委办公室确认排班"
+      ],
+      "evidence": [
+        "报名志愿者请于下周三前到团委办公室确认排班。"
+      ],
+      "uncertainFields": [
+        "actionItems[1].deadlineDate: 按 publish_date 2026-06-13（周六）换算，「下周三」→ 2026-06-24"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "地点：志愿者排班确认地点为团委办公室",
+    "主办：校团委",
+    "其他：活动为端午文化活动，含包粽子体验"
+  ],
+  "uncertainFields": []
+}

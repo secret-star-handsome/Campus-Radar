@@ -355,8 +355,16 @@ noticeTitle、category、targetAudience、summary、generalInformation、securit
 示例：
 actionItems[0].deadlineDate: 原文表述为「另行通知」，无法确定具体日期
 actionItems[1].deadlineTime: 原文只写「下午」，无法确定具体时刻
+actionItems[2].deadlineDate: 按 publish_date 2026-06-10（周三）换算，「本周五」→ 2026-06-12
 targetAudience: 原文未说明适用对象
 category: 原文主题不明确，归入「其他」
+noticeTitle: 原文无明确标题，按正文首句概括
+
+注意 deadlineTime 的分寸（与 5.4 一致）：
+- 原文**完全没提**时刻 → deadlineTime 填 null，**不写** uncertainFields。
+  例如「请于12月18日前提交」，只给日期不给时刻，这是常态，不是不确定。
+- 原文**提了但模糊**（下午/上午/晚间/某时段）→ deadlineTime 填 null 并记录。
+上面示例里的「原文只写『下午』」属于第二种情况，不要套用到第一种。
 
 不要用 uncertainFields 记录与不确定性无关的内容，也不要重复记录同一个原因。
 
@@ -439,6 +447,21 @@ export class PromptCredentialError extends Error {
     this.name = "PromptCredentialError";
     this.hits = hits;
   }
+}
+
+/**
+ * 把文本中疑似凭据的片段替换成占位符。
+ *
+ * 用于「模型复述了原文里的凭据」的兜底场景：归一化发现输出含凭据时，
+ * 不能只记 warning 就原样返回——那等于把完整 Key 送进前端、localStorage 和日志。
+ * 替换后保留字段结构，只把密钥部分换成 `[已脱敏:类型]`。
+ */
+export function redactCredentialText(text: string): string {
+  let out = text;
+  for (const { name, re } of CREDENTIAL_PATTERNS) {
+    out = out.replace(new RegExp(re.source, `${re.flags}g`), `[已脱敏:${name}]`);
+  }
+  return out;
 }
 
 /**

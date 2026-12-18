@@ -1,0 +1,49 @@
+{
+  "noticeTitle": "关于举办第十六届程序设计竞赛的通知",
+  "category": "竞赛活动",
+  "targetAudience": "各位同学；可个人参赛，也可组队参赛，每队不超过3人",
+  "summary": "学校举办第十六届程序设计竞赛，需于本周五前登录竞赛平台完成注册报名；比赛时间将在三个工作日内另行通知；可个人或组队参赛，每队不超过3人。",
+  "actionItems": [
+    {
+      "title": "登录竞赛平台完成注册报名",
+      "deadlineDate": null,
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": [
+        "登录竞赛平台完成注册报名"
+      ],
+      "evidence": [
+        "请于本周五前登录竞赛平台完成注册报名。"
+      ],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 缺少发布日期，无法换算相对日期「本周五」",
+        "actionItems[0].priority: 缺少发布日期，无法按截止紧迫度判定"
+      ]
+    },
+    {
+      "title": "参加第十六届程序设计竞赛",
+      "deadlineDate": null,
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": [
+        "关注竞赛平台公告",
+        "可个人参赛",
+        "可组队参赛，每队不超过3人"
+      ],
+      "evidence": [
+        "比赛安排在三个工作日内另行通知，请关注竞赛平台公告。",
+        "可以个人参赛，也可以组队参赛，每队不超过3人。"
+      ],
+      "uncertainFields": [
+        "actionItems[1].deadlineDate: 缺少发布日期，且原文表述为「另行通知」，无法确定具体日期"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "主办：教务处",
+    "其他：比赛时间将在三个工作日内另行通知，需关注竞赛平台公告"
+  ],
+  "uncertainFields": [
+    "targetAudience: 原文未说明具体适用对象范围"
+  ]
+}

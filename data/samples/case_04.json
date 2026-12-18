@@ -1,0 +1,61 @@
+{
+  "noticeTitle": "关于校园网络升级改造的通知",
+  "category": "生活服务",
+  "targetAudience": "全体师生；各单位须完成自有设备登记备案",
+  "summary": "学校将于近期对校园网升级改造：宿舍区时间另行通知，教学区择期进行，各单位须在改造前完成自有设备登记备案；如遇网络故障可联系信息中心。",
+  "actionItems": [
+    {
+      "title": "完成自有设备登记备案",
+      "deadlineDate": null,
+      "deadlineTime": null,
+      "priority": "medium",
+      "requirements": [
+        "各单位完成自有设备的登记备案"
+      ],
+      "evidence": [
+        "各单位须在改造前完成自有设备的登记备案，具体截止时间待定。"
+      ],
+      "uncertainFields": [
+        "actionItems[0].deadlineDate: 基准事件「改造前」无确定日期，且原文表述为「具体截止时间待定」，无法确定具体日期"
+      ]
+    },
+    {
+      "title": "提前做好数据备份",
+      "deadlineDate": null,
+      "deadlineTime": null,
+      "priority": "low",
+      "requirements": [
+        "升级期间网络可能中断，需提前备份数据"
+      ],
+      "evidence": [
+        "升级期间网络可能中断，请同学们提前做好数据备份。"
+      ],
+      "uncertainFields": [
+        "actionItems[1].deadlineDate: 原文表述为「另行通知」，无法确定具体日期"
+      ]
+    },
+    {
+      "title": "联系信息中心反馈网络故障",
+      "deadlineDate": null,
+      "deadlineTime": null,
+      "priority": "low",
+      "requirements": [
+        "如遇网络故障联系信息中心，电话：0571-88880100"
+      ],
+      "evidence": [
+        "如遇网络故障，请尽快联系信息中心，电话：0571-88880100。"
+      ],
+      "uncertainFields": [
+        "actionItems[2].deadlineDate: 原文表述为「尽快」，无法确定具体日期"
+      ]
+    }
+  ],
+  "generalInformation": [
+    "主办：信息化建设中心",
+    "联系方式：信息中心，电话：0571-88880100",
+    "其他：宿舍区网络升级时间另行通知，教学区网络改造择期进行"
+  ],
+  "uncertainFields": [
+    "targetAudience: 宿舍区与教学区的改造时间均未明确"
+  ]
+}
