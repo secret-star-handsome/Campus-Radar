@@ -430,6 +430,23 @@ export function normalizeNoticeParse(
       );
     }
 
+    // 5.5.1 相对日期落在发布日期之前：Prompt 要求必须记录处理方式，
+    // 上一版运行时只在 priority 上反应（D<0 → high），没有补 uncertainFields，
+    // 导致校验器 check_past_deadline 会报「未说明处理方式」。这里补上。
+    let pastDeadlineReason: string | null = null;
+    if (publishDate !== null && deadlineDate !== null) {
+      const deltaDays =
+        (Date.parse(`${deadlineDate}T00:00:00Z`) -
+          Date.parse(`${publishDate}T00:00:00Z`)) /
+        86_400_000;
+      if (deltaDays < 0) {
+        warnings.push(
+          `actionItems[${index}].deadlineDate（${deadlineDate}）早于发布日期（${publishDate}）`,
+        );
+        pastDeadlineReason = `actionItems[${index}].deadlineDate: 截止日期 ${deadlineDate} 早于发布日期 ${publishDate}，已按最高优先级处理，请确认日期是否写错`;
+      }
+    }
+
     // 5.5 requirements / uncertainFields
     const requirements = (item.requirements ?? [])
       .map((r) => flatten(String(r)))
@@ -444,6 +461,14 @@ export function normalizeNoticeParse(
       const already = itemUncertain.some((s) => s.includes("deadlineDate"));
       if (!already) {
         itemUncertain.push(dateNullReason);
+      }
+    }
+
+    // 5.5.1 截止日早于发布日：把处理方式同步进 uncertainFields（不只 warnings）
+    if (pastDeadlineReason !== null) {
+      const already = itemUncertain.some((s) => s.includes("deadlineDate"));
+      if (!already) {
+        itemUncertain.push(pastDeadlineReason);
       }
     }
 

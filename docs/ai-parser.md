@@ -3,7 +3,7 @@
 **负责人**：B mijie_0223
 **交付物**：`lib/ai-parser.ts`（+ 解析样例、测试）
 **依赖**：1.2 协议 v0.2、1.3 Prompt v1.3.1、1.5 `lib/deepseek.ts`
-**实测**：`tests/ai-parser.test.ts` **40/40** 通过（含 **18 份**样例回归 + 1 个 inputOnly 用例）
+**实测**：`tests/ai-parser.test.ts` **41/41** 通过（含 **18 份**样例回归 + 1 个 inputOnly 用例）
 
 ---
 
@@ -140,7 +140,7 @@ A 在 `lib/deepseek.ts` 里把 Base URL 固定成 `api.deepseek.com`（防 SSRF�
 
 ## 七、测试
 
-`tests/ai-parser.test.ts`，共 **40 项**，分八段：
+`tests/ai-parser.test.ts`，共 **41 项**，分八段：
 
 | 段 | 覆盖 |
 |---|---|

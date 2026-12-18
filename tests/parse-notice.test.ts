@@ -15,6 +15,7 @@ import { AI_PROVIDER_PRESETS } from "../lib/ai-providers";
 type Mode =
   | "ok"
   | "auth"
+  | "rate"
   | "empty"
   | "truncated"
   | "bad-json"
@@ -119,6 +120,16 @@ const server = http.createServer((req, res) => {
       res.end(
         JSON.stringify({
           error: { message: "server exploded", type: "server_error" },
+        }),
+      );
+      return;
+    }
+
+    if (mode === "rate") {
+      res.writeHead(429, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify({
+          error: { message: "rate limit exceeded", type: "rate_limit_error" },
         }),
       );
       return;
@@ -246,6 +257,14 @@ async function main() {
     assert.equal(auth.status, 401);
     assert.equal(auth.body.error?.code, "AI_AUTH_FAILED");
     console.log("✓ 上游 401：AI_AUTH_FAILED");
+
+    // SANG-18 / O5：解析接口侧补 429 限流断言（此前只有 test-connection 覆盖）。
+    mode = "rate";
+    const rate = await call(validRequest);
+    assert.equal(rate.status, 429);
+    assert.equal(rate.body.error?.code, "AI_RATE_LIMITED");
+    assert.ok(!JSON.stringify(rate.body).includes("test-key"));
+    console.log("✓ 上游 429：AI_RATE_LIMITED（解析接口侧）");
 
     mode = "empty";
     const empty = await call(validRequest);

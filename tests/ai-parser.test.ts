@@ -488,6 +488,43 @@ function testDateGuards(): void {
     );
   });
 
+  check("截止日早于发布日时记录 uncertainFields（5.5.1）", () => {
+    // 回归 3.2（SANG-18）发现的缺口：Prompt 5.5.1 要求「日期早于发布日」必须
+    // 在 uncertainFields 说明处理方式，校验器 check_past_deadline 也会检查；
+    // 旧运行时只改了 priority，没有补记录。
+    const pastSource = `关于2026年秋季学期国家助学金申请工作的通知
+
+请于2026年9月1日17:00前提交《国家助学金申请表》。
+
+学生工作处
+2026年9月10日`;
+
+    const raw = baseline();
+    raw.actionItems[0].deadlineDate = "2026-09-01"; // 早于 publishDate 2026-09-10
+    raw.actionItems[0].deadlineTime = "17:00";
+    raw.actionItems[0].evidence = ["请于2026年9月1日17:00前提交《国家助学金申请表》。"];
+    raw.actionItems[0].uncertainFields = [];
+
+    const { data, warnings } = normalizeNoticeParse(raw, {
+      ...OPTS,
+      content: pastSource,
+      publishDate: "2026-09-10",
+    });
+
+    // 日期保留（不是置 null），但必须说明异常
+    assert(data.tasks[0].deadlineDate === "2026-09-01", "日期应保留");
+    assert(data.tasks[0].priority === "high", `D<0 应为 high，实际 ${data.tasks[0].priority}`);
+    assert(
+      data.tasks[0].uncertainFields.some(
+        (s) => s.includes("deadlineDate") && s.includes("早于发布日期"),
+      ),
+      `uncertainFields 应说明日期早于发布日，实际: ${JSON.stringify(
+        data.tasks[0].uncertainFields,
+      )}`,
+    );
+    assert(warnings.some((w) => w.includes("早于发布日期")), "warnings 也应留痕");
+  });
+
   check("不存在的日历日期置 null", () => {
     const raw = baseline();
     raw.actionItems[0].deadlineDate = "2026-02-30";
