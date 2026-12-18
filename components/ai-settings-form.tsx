@@ -221,7 +221,7 @@ export default function AiSettingsForm() {
         </p>
       </div>
 
-      {/* 操作 */}
+      {/* 操作：窄屏时按钮自然换行，「清除」不再右推挤在一行 */}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -248,7 +248,7 @@ export default function AiSettingsForm() {
           type="button"
           onClick={handleClear}
           disabled={busy !== null}
-          className="ml-auto inline-flex items-center gap-1 rounded-full border border-rose-300 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900 dark:hover:bg-rose-950/50"
+          className="inline-flex items-center gap-1 rounded-full border border-rose-300 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 disabled:opacity-50 sm:ml-auto dark:border-rose-900 dark:hover:bg-rose-950/50"
         >
           <Trash2 size={14} />
           清除 Key

@@ -114,8 +114,8 @@ export default function CalendarPage() {
         ))}
       </div>
 
-      {/* 日期网格 */}
-      <div className="grid grid-cols-7 gap-1">
+      {/* 日期网格：窄屏格子更矮，避免 7 列在 375px 下过挤 */}
+      <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
         {cells.map((cell) => {
           const dayTasks = byDate.get(cell.date) ?? [];
           const active = cell.date === activeDate;
@@ -128,7 +128,7 @@ export default function CalendarPage() {
               onClick={() => setActiveDate(cell.date)}
               aria-label={`${cell.date}，${dayTasks.length} 项任务`}
               aria-pressed={active}
-              className={`min-h-20 rounded-lg border p-1.5 text-left transition ${
+              className={`min-h-14 rounded-lg border p-1 text-left transition sm:min-h-20 sm:p-1.5 ${
                 active
                   ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40"
                   : "border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900"
