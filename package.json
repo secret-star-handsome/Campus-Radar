@@ -7,10 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "npm run test:byok && npm run test:parse && npm run test:ai",
+    "test": "npm run test:byok && npm run test:parse && npm run test:ai && npm run test:e2e",
     "test:byok": "node --conditions=react-server --import tsx tests/test-connection.test.ts",
     "test:parse": "node --conditions=react-server --import tsx tests/parse-notice.test.ts",
-    "test:ai": "node --conditions=react-server --import tsx tests/ai-prompt.test.ts && node --conditions=react-server --import tsx tests/ai-parser.test.ts"
+    "test:ai": "node --conditions=react-server --import tsx tests/ai-prompt.test.ts && node --conditions=react-server --import tsx tests/ai-parser.test.ts",
+    "test:e2e": "node --conditions=react-server --import tsx tests/e2e-flow.test.ts"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

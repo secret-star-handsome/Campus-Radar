@@ -60,11 +60,34 @@ function DraftTaskRow({
   onRemove: (id: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
+  /**
+   * 要求/材料的原始文本。
+   *
+   * 不能直接用 `task.requirements.join("\n")` 作为输入框受控值：这样每次按键都会
+   * 经过「拆分 → 去空行 → 再拼接」，用户按下回车产生的末尾换行会被立刻吞掉，
+   * 无法新增一行。这里保留输入原文，只把拆分后的数组同步进任务。
+   */
+  const [reqText, setReqText] = useState(() => task.requirements.join("\n"));
 
   /** 修改字段时，把描述该字段的 uncertainFields 条目移除（它已经确定了）。 */
   function patch(field: keyof Task, value: unknown, fieldNames: string[]) {
     const nextUncertain = removeUncertainEntries(task.uncertainFields, fieldNames);
     onChange(task.id, { [field]: value, uncertainFields: nextUncertain });
+  }
+
+  /** 修改截止日期；清空日期时一并清空时间，避免残留时间把输入框锁死。 */
+  function handleDateChange(raw: string) {
+    if (raw !== "") {
+      patch("deadlineDate", raw, ["deadlineDate"]);
+      return;
+    }
+    const clearedFields =
+      task.deadlineTime !== null ? ["deadlineDate", "deadlineTime"] : ["deadlineDate"];
+    onChange(task.id, {
+      deadlineDate: null,
+      deadlineTime: null,
+      uncertainFields: removeUncertainEntries(task.uncertainFields, clearedFields),
+    });
   }
 
   return (
@@ -99,11 +122,7 @@ function DraftTaskRow({
             <input
               type="date"
               value={task.deadlineDate ?? ""}
-              onChange={(e) =>
-                patch("deadlineDate", e.target.value === "" ? null : e.target.value, [
-                  "deadlineDate",
-                ])
-              }
+              onChange={(e) => handleDateChange(e.target.value)}
               aria-label="截止日期"
               className="rounded border border-zinc-300 bg-white px-1.5 py-1 dark:border-zinc-700 dark:bg-zinc-950"
             />
@@ -143,17 +162,19 @@ function DraftTaskRow({
           <div>
             <label className="text-xs text-zinc-500">要求 / 材料（每行一条）</label>
             <textarea
-              value={task.requirements.join("\n")}
-              onChange={(e) =>
+              value={reqText}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setReqText(raw);
                 patch(
                   "requirements",
-                  e.target.value
+                  raw
                     .split("\n")
                     .map((s) => s.trim())
                     .filter((s) => s.length > 0),
                   ["requirements"],
-                )
-              }
+                );
+              }}
               rows={2}
               aria-label="要求与材料"
               className="mt-0.5 w-full resize-y rounded border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-950"
@@ -175,9 +196,9 @@ function DraftTaskRow({
               {task.evidence.length === 0 ? (
                 <p className="text-zinc-500">未提供原文依据</p>
               ) : (
-                task.evidence.map((quote) => (
+                task.evidence.map((quote, idx) => (
                   <blockquote
-                    key={quote}
+                    key={`${idx}-${quote}`}
                     className="border-l-2 border-emerald-500 pl-2 text-zinc-700 dark:text-zinc-200"
                   >
                     {quote}
@@ -301,8 +322,8 @@ export function ParseResultPanel({
         <div>
           <p className="text-xs text-zinc-500">补充信息</p>
           <ul className="mt-1 list-inside list-disc text-sm text-zinc-600 dark:text-zinc-300">
-            {otherInformation.map((info) => (
-              <li key={info}>{info}</li>
+            {otherInformation.map((info, idx) => (
+              <li key={`${idx}-${info}`}>{info}</li>
             ))}
           </ul>
         </div>

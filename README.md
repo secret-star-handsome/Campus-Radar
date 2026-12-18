@@ -28,13 +28,20 @@ npm run dev
 | `npm run build` | 生产构建 |
 | `npm start` | 运行生产构建 |
 | `npm run lint` | ESLint 检查 |
-| `npm test` | BYOK 连接 + 解析接口 mock 测试 |
+| `npm test` | 全部自动化测试（BYOK 连接 / 解析接口 / AI Prompt 与解析 / 全流程 e2e，均用本地 mock，无需真实 Key） |
+| `npm run test:e2e` | 仅运行 3.4 全流程 e2e 测试（Route Handler + mock 上游 + 存储/校验/日期逻辑） |
+| `python tools/validate.py --all` | 18 份 AI 解析样例语义校验（19/19，含 1 个 inputOnly） |
+| `python tools/selftest.py` | 样例校验器自检（22/22） |
 
 ## 文档
 
 - [API 接口说明](docs/api.md)
 - [DeepSeek 服务封装](docs/deepseek.md)
 - [开发规范与公共数据协议](CLAUDE.md)
+- [视觉规范与页面原型](docs/design.md)
+- [AI 解析设计](docs/ai-prompt.md) · [解析模块](docs/ai-parser.md) · [最终测试报告](docs/3.2-final-report.md)
+- [前端功能验收记录](docs/3.3-acceptance.md)
+- [全流程测试与问题修复记录](docs/3.4-full-flow-test.md)
 
 ## 目录结构
 
@@ -42,10 +49,12 @@ npm run dev
 app/                页面与路由（App Router）
 app/api/            Route Handlers（后端 API）
 components/         前端组件
-lib/                公共逻辑（DeepSeek 封装、Schema、存储等）
+lib/                公共逻辑（DeepSeek 封装、Schema、存储、日期、校验等）
 types/              TypeScript 类型（Notice / Task / AI 输出）
-docs/               API 接口说明
-public/             静态资源
+tests/              自动化测试（本地 mock 上游，无需真实 Key）
+tools/              测试通知样例校验器（Python）
+data/               测试通知（19 个用例）与 AI 输出样例（18 份）
+docs/               接口、设计与各阶段验收/测试记录
 CLAUDE.md           开发规范与公共数据协议
 ```
 
@@ -74,6 +83,19 @@ CLAUDE.md           开发规范与公共数据协议
 - 统一数据协议以 `types/` 与 `lib/schemas.ts` 为准（阶段 1.2 落地），B、C 不得擅自修改。
 - 仓库：<https://github.com/secret-star-handsome/Campus-Radar>
 
+## 测试与质量
+
+```bash
+npm test                              # 6 + 12 + 32 + 41 + 23 项全绿（无需真实 Key）
+python tools/validate.py --all        # 19/19
+python tools/selftest.py              # 22/22
+npm run lint && npm run build         # 0 error，9 条路由
+```
+
+- 自动化测试用本地 mock 模拟 DeepSeek `/chat/completions`，覆盖成功解析、多任务、模糊/编造日期、上游 401/429/500/空输出/截断/非法 JSON/Schema 错误、凭据拦截与脱敏。
+- 全流程浏览器实测（真实 Edge 无头浏览器 + 本地 mock 上游）覆盖设置页 BYOK、解析→编辑→确认→待办增删改→刷新持久化→日历/历史/首页全链路；记录见 `docs/3.4-full-flow-test.md`。
+- 真实 DeepSeek 模型回归需要用户自备 API Key，在 `/settings` 填写后即可实测（见 3.2 报告遗留项 O2）。
+
 ## 当前阶段
 
-阶段一 · 项目初始化与基础架构建设（1.1 已完成基础工程）。
+阶段三 · 系统整合、测试与最终交付：AI 解析、后端 API、前端页面与 BYOK 已全部合入 `main`；全流程测试与问题修复已完成，正在推进部署与最终提交。

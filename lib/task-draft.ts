@@ -59,7 +59,10 @@ export function draftToPatch(draft: TaskDraft): Partial<Task> {
     title: draft.title.trim(),
     category: draft.category.trim() || "生活服务",
     deadlineDate: draft.deadlineDate.length === 0 ? null : draft.deadlineDate,
-    deadlineTime: draft.deadlineTime.length === 0 ? null : draft.deadlineTime,
+    deadlineTime:
+      draft.deadlineDate.length === 0 || draft.deadlineTime.length === 0
+        ? null
+        : draft.deadlineTime,
     priority: draft.priority,
     requirements: draft.requirements
       .split("\n")

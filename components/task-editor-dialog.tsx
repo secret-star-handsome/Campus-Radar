@@ -129,7 +129,16 @@ export function TaskEditorDialog({
             <input
               type="date"
               value={draft.deadlineDate}
-              onChange={(e) => setDraft({ ...draft, deadlineDate: e.target.value })}
+              onChange={(e) => {
+                const nextDate = e.target.value;
+                // 清空日期时同步清空时间：否则时间输入框会被禁用，
+                // 旧时间既改不了也删不掉，保存时校验又无法通过。
+                setDraft({
+                  ...draft,
+                  deadlineDate: nextDate,
+                  deadlineTime: nextDate === "" ? "" : draft.deadlineTime,
+                });
+              }}
               className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
             />
           </label>

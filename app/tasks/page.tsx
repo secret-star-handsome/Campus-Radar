@@ -382,9 +382,9 @@ export default function TasksPage() {
                         {task.evidence.length === 0 ? (
                           <p className="text-zinc-500">未提供原文依据</p>
                         ) : (
-                          task.evidence.map((q) => (
+                          task.evidence.map((q, idx) => (
                             <blockquote
-                              key={q}
+                              key={`${idx}-${q}`}
                               className="border-l-2 border-emerald-500 pl-2 text-zinc-700 dark:text-zinc-200"
                             >
                               {q}
