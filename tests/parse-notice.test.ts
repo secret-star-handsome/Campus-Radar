@@ -183,10 +183,13 @@ async function main() {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address() as AddressInfo;
   const originalBaseURL = AI_PROVIDER_PRESETS.deepseek.baseURL;
+  const originalDefaultKey = process.env.DEEPSEEK_API_KEY;
 
   AI_PROVIDER_PRESETS.deepseek.baseURL = `http://127.0.0.1:${address.port}`;
   process.env.DEEPSEEK_TIMEOUT_MS = "5000";
   process.env.DEEPSEEK_MAX_RETRIES = "0";
+  // 缺 Key 用例不受本机导出的环境变量影响
+  delete process.env.DEEPSEEK_API_KEY;
 
   const ai = {
     provider: "deepseek",
@@ -235,6 +238,20 @@ async function main() {
     assert.equal(missingKey.status, 400);
     assert.equal(missingKey.body.error?.code, "AI_CONFIG_MISSING");
     console.log("✓ 缺少 Key：AI_CONFIG_MISSING");
+
+    // 服务端默认 Key 兜底：请求 apiKey/model 为空时用 DEEPSEEK_API_KEY 与预设默认模型
+    process.env.DEEPSEEK_API_KEY = "test-key";
+    const viaDefault = await call({
+      ...validRequest,
+      ai: { provider: "deepseek", apiKey: "", model: "" },
+    });
+    assert.equal(viaDefault.status, 200);
+    assert.equal(viaDefault.body.ok, true);
+    assert.equal(lastAuth, "Bearer test-key");
+    assert.equal(lastBody?.model, AI_PROVIDER_PRESETS.deepseek.defaultModel);
+    assert.ok(!JSON.stringify(viaDefault.body).includes("test-key"));
+    delete process.env.DEEPSEEK_API_KEY;
+    console.log("✓ 空 Key：回退服务端默认 Key 与默认模型，响应无 Key");
 
     const missingAi = await call({
       content: validRequest.content,
@@ -309,6 +326,8 @@ async function main() {
     console.log("SANG-10 解析接口测试全部通过");
   } finally {
     AI_PROVIDER_PRESETS.deepseek.baseURL = originalBaseURL;
+    if (originalDefaultKey === undefined) delete process.env.DEEPSEEK_API_KEY;
+    else process.env.DEEPSEEK_API_KEY = originalDefaultKey;
     server.close();
   }
 }

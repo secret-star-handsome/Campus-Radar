@@ -9,8 +9,9 @@ import {
   maskApiKey,
   saveAiSettings,
   useAiSettings,
+  useServerAiDefault,
 } from "@/lib/ai-settings";
-import { aiProviderConfigSchema } from "@/lib/schemas";
+import { aiProviderConfigSchema, aiRequestConfigSchema } from "@/lib/schemas";
 import type { AiProviderConfig } from "@/types";
 
 type Feedback = {
@@ -32,6 +33,7 @@ const PROVIDER: AiProviderConfig["provider"] = "deepseek";
 
 export default function AiSettingsForm() {
   const savedSettings = useAiSettings();
+  const serverAi = useServerAiDefault();
   const [apiKey, setApiKey] = useState("");
   const [model, setModel] = useState("");
   const [showKey, setShowKey] = useState(false);
@@ -51,7 +53,31 @@ export default function AiSettingsForm() {
     };
   }
 
-  function validate(): AiProviderConfig | null {
+  /** 测试连接：允许 Key 为空（走服务端默认 Key），仅校验格式。 */
+  function validateForTest(): AiProviderConfig | null {
+    const result = aiRequestConfigSchema.safeParse(currentConfig());
+
+    if (!result.success) {
+      setFeedback({
+        kind: "error",
+        text: result.error.issues[0]?.message ?? "AI 配置不完整",
+      });
+      return null;
+    }
+
+    if (!result.data.apiKey && !serverAi.available) {
+      setFeedback({
+        kind: "error",
+        text: "请填写 API Key（服务端未配置默认 Key）",
+      });
+      return null;
+    }
+
+    return result.data;
+  }
+
+  /** 保存到本地浏览器：必须填写真实 Key。 */
+  function validateForSave(): AiProviderConfig | null {
     const result = aiProviderConfigSchema.safeParse(currentConfig());
 
     if (!result.success) {
@@ -66,7 +92,7 @@ export default function AiSettingsForm() {
   }
 
   async function handleSave() {
-    const config = validate();
+    const config = validateForSave();
     if (!config) return;
 
     setBusy("save");
@@ -89,7 +115,7 @@ export default function AiSettingsForm() {
   }
 
   async function handleTestConnection() {
-    const config = validate();
+    const config = validateForTest();
     if (!config) return;
 
     setBusy("test");
@@ -174,7 +200,13 @@ export default function AiSettingsForm() {
             type={showKey ? "text" : "password"}
             value={apiKey}
             onChange={(event) => setApiKey(event.target.value)}
-            placeholder={savedSettings ? "留空则继续使用已保存的 Key" : "sk-..."}
+            placeholder={
+              savedSettings
+                ? "留空则继续使用已保存的 Key"
+                : serverAi.available
+                  ? "留空则使用服务端默认 Key"
+                  : "sk-..."
+            }
             autoComplete="off"
             spellCheck={false}
             className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm dark:border-zinc-700 dark:bg-zinc-950"
@@ -191,6 +223,12 @@ export default function AiSettingsForm() {
         {savedSettings !== null && (
           <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
             已保存：<span className="font-mono">{maskApiKey(savedSettings.apiKey)}</span>
+          </p>
+        )}
+        {savedSettings === null && serverAi.available && (
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            未保存本地 Key，当前使用服务端默认 Key（{serverAi.defaultModel}）；
+            「测试连接」可直接检测服务端默认配置。
           </p>
         )}
       </div>
@@ -217,7 +255,7 @@ export default function AiSettingsForm() {
           ))}
         </datalist>
         <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-          默认 {preset.defaultModel}；如账号不支持，可改为 deepseek-chat 或 deepseek-reasoner。
+          默认 {preset.defaultModel}；留空使用默认模型，如账号不支持可手动填写网关提供的其他模型。
         </p>
       </div>
 
@@ -277,6 +315,7 @@ export default function AiSettingsForm() {
         <div className="space-y-1">
           <p>Key 只保存在当前浏览器的 localStorage，不会上传到服务器保存。</p>
           <p>解析通知时 Key 会随该次请求发给服务端调用一次 AI，用完即弃、不写日志。</p>
+          <p>不填写时使用服务端在 .env.local 中配置的默认 Key，它不会下发到浏览器。</p>
           <p>请勿在公共电脑保存；如怀疑泄露，请到 DeepSeek 控制台吊销并重新生成。</p>
         </div>
       </div>

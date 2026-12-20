@@ -14,11 +14,14 @@
 
 ```bash
 npm install
-cp .env.example .env.local   # 可选：调整超时/重试；不需要配置 AI Key
+cp .env.example .env.local   # 可选：填入服务端默认 AI Key（DEEPSEEK_API_KEY）或调整超时/重试
 npm run dev
 ```
 
-打开 <http://localhost:3000>，首次使用请进入 **/settings** 填写自己的 DeepSeek API Key。
+打开 <http://localhost:3000>。
+
+- `.env.local` 里配置了 `DEEPSEEK_API_KEY` 时，不填任何 Key 即可直接解析通知（服务端默认 Key，与 claude-race 命令同一 AI 网关）。
+- 没有服务端默认 Key 时，进入 **/settings** 填写自己的 API Key 后使用。
 
 ## 常用脚本
 
@@ -28,7 +31,7 @@ npm run dev
 | `npm run build` | 生产构建 |
 | `npm start` | 运行生产构建 |
 | `npm run lint` | ESLint 检查 |
-| `npm test` | 全部自动化测试（BYOK 连接 / 解析接口 / AI Prompt 与解析 / 全流程 e2e，均用本地 mock，无需真实 Key） |
+| `npm test` | 全部自动化测试（BYOK 连接 / 默认 Key 探测 / 解析接口 / AI Prompt 与解析 / 全流程 e2e，均用本地 mock，无需真实 Key） |
 | `npm run test:e2e` | 仅运行 3.4 全流程 e2e 测试（Route Handler + mock 上游 + 存储/校验/日期逻辑） |
 | `python tools/validate.py --all` | 18 份 AI 解析样例语义校验（19/19，含 1 个 inputOnly） |
 | `python tools/selftest.py` | 样例校验器自检（22/22） |
@@ -58,19 +61,20 @@ docs/               接口、设计与各阶段验收/测试记录
 CLAUDE.md           开发规范与公共数据协议
 ```
 
-## AI Key（BYOK）
+## AI Key（BYOK + 服务端默认 Key）
 
-本项目不保存服务端 AI Key。用户在 **/settings** 页面填写自己的 DeepSeek API Key：
+用户在 **/settings** 页面可以填写自己的 DeepSeek API Key；不填时使用服务端 `.env.local` 里的默认 Key（与 claude-race 命令同一 AI 网关与 Key）：
 
-- Key 只保存在当前浏览器 `localStorage`（`campus-radar.ai-settings.v1`）。
-- 解析/测试请求时随请求发送，服务端只用于当次调用，不存储、不写日志。
-- 本期仅支持 DeepSeek，Base URL 固定为 `https://api.deepseek.com`。
-- 可随时在设置页清除 Key，或到 DeepSeek 控制台吊销。
+- 用户 Key 只保存在当前浏览器 `localStorage`（`campus-radar.ai-settings.v1`），随请求发送，服务端只用于当次调用，不存储、不写日志。
+- 服务端默认 Key 只写在 `.env.local` 的 `DEEPSEEK_API_KEY`，不提交、不下发浏览器；`GET /api/ai/defaults` 只返回 `hasDefaultKey` 布尔值。
+- 本期仅支持 DeepSeek，Base URL 固定为 `https://aistore.hztele.com.cn/v1`，默认模型 `Deepseek-v4.1-flash-1214`。
+- 可随时在设置页清除本地 Key（回到服务端默认），或到控制台吊销自己的 Key。
 
 ## 服务端环境变量
 
 | 变量 | 说明 |
 | --- | --- |
+| `DEEPSEEK_API_KEY` | 可选：服务端默认 AI Key（仅写在 `.env.local`），请求未带 Key 时兜底 |
 | `DEEPSEEK_TIMEOUT_MS` | 单次请求超时，默认 `60000` |
 | `DEEPSEEK_MAX_RETRIES` | 自动重试次数，默认 `2` |
 
@@ -86,15 +90,15 @@ CLAUDE.md           开发规范与公共数据协议
 ## 测试与质量
 
 ```bash
-npm test                              # 6 + 12 + 32 + 41 + 23 项全绿（无需真实 Key）
+npm test                              # 全绿（连接 8 + 默认 Key 2 + 解析 12 + AI 32/41 + e2e 23，无需真实 Key）
 python tools/validate.py --all        # 19/19
 python tools/selftest.py              # 22/22
-npm run lint && npm run build         # 0 error，9 条路由
+npm run lint && npm run build         # 0 error，10 条路由
 ```
 
-- 自动化测试用本地 mock 模拟 DeepSeek `/chat/completions`，覆盖成功解析、多任务、模糊/编造日期、上游 401/429/500/空输出/截断/非法 JSON/Schema 错误、凭据拦截与脱敏。
+- 自动化测试用本地 mock 模拟 DeepSeek `/chat/completions`，覆盖成功解析、多任务、模糊/编造日期、上游 401/429/500/空输出/截断/非法 JSON/Schema 错误、凭据拦截与脱敏、空 Key 回退服务端默认 Key。
 - 全流程浏览器实测（真实 Edge 无头浏览器 + 本地 mock 上游）覆盖设置页 BYOK、解析→编辑→确认→待办增删改→刷新持久化→日历/历史/首页全链路；记录见 `docs/3.4-full-flow-test.md`。
-- 真实 DeepSeek 模型回归需要用户自备 API Key，在 `/settings` 填写后即可实测（见 3.2 报告遗留项 O2）。
+- 真实模型回归：配置 `.env.local` 的 `DEEPSEEK_API_KEY` 后可不填 Key 直接用服务端默认（AI Store 网关），或在 `/settings` 填写自己的 Key（见 3.2 报告遗留项 O2）。
 
 ## 当前阶段
 

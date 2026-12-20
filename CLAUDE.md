@@ -65,7 +65,7 @@ npm start          # 运行生产构建
 5. AI 输出必须先通过 `aiNoticeParseSchema` 校验，再转换为 `Notice` / `Task[]`。
 6. 请求与响应必须通过 `parseNoticeRequestSchema` / `parseNoticeResponseSchema` 校验。
 7. B、C 不得擅自修改公共协议；需要变更时先与 A 确认，并同步更新类型、Schema、文档和测试。
-8. `ParseNoticeRequest` 必须包含 `ai: AiProviderConfig`；API Key 只用于当次调用，不得写入 `Notice` / `Task`、日志或错误响应。
+8. `ParseNoticeRequest` 必须包含 `ai: AiProviderConfig`；API Key 只用于当次调用，不得写入 `Notice` / `Task`、日志或错误响应。请求中 `apiKey` 为空字符串表示使用服务端默认 Key（`.env.local` 的 `DEEPSEEK_API_KEY`），`model` 为空表示使用预设默认模型。
 9. `category` 闭集与 `generalInformation` 的 7 个前缀属于 **Prompt 层约定**，不在 1.2 Schema 中强制；由 AI 解析测试保证。要升级为协议约束时，需同时改 `types/index.ts`、`lib/schemas.ts` 和前端筛选。
 
 接口契约见 `docs/api.md`。
@@ -79,21 +79,21 @@ npm start          # 运行生产构建
 - 组件保持职责单一；业务逻辑放在 `lib/`，不要堆在页面组件里。
 - 文案使用中文；代码标识符使用英文。
 
-## DeepSeek 调用（BYOK）
+## DeepSeek 调用（BYOK + 服务端默认 Key 兜底）
 
 - 统一使用 `lib/deepseek.ts` 的 `requestDeepSeekJson` / `requestDeepSeekCompletion`，不要在业务代码里直接实例化 OpenAI 客户端。
-- 调用时传入运行时的 `AiProviderConfig`（来自用户请求）；**不要读取服务端 API Key 环境变量**。
-- 本期仅允许 `deepseek`；Base URL 由 `lib/ai-providers.ts` 固定，不能接受用户传入任意地址。
+- 调用时传入运行时的 `AiProviderConfig`（来自用户请求）；请求 `apiKey` 为空时由 `lib/deepseek.ts` 内唯一的 `process.env.DEEPSEEK_API_KEY` 读取点兜底，**其他业务代码不要读取该环境变量**。
+- 本期仅允许 `deepseek`；Base URL 由 `lib/ai-providers.ts` 固定为 `https://aistore.hztele.com.cn/v1`（AI Store 网关，与 claude-race 命令同一接口与 Key），不能接受用户传入任意地址；默认模型 `Deepseek-v4.1-flash-1214`。
 - JSON 解析必须传入 Zod Schema 校验（如 `aiNoticeParseSchema`）。
 - 所有错误统一为 `DeepSeekError`，按 `docs/deepseek.md` 的映射表转换成 API 错误码。
 - 该模块带 `server-only`，禁止从客户端组件导入。
-- 测试连接统一走 `POST /api/ai/test-connection`。
+- 测试连接统一走 `POST /api/ai/test-connection`；前端通过 `GET /api/ai/defaults` 判断服务端默认 Key 是否可用（只返回布尔值，不返回 Key）。
 
 ## 安全与配置
 
-- API Key 由用户在 `/settings` 填写，仅保存在浏览器 `localStorage`；服务端只用于当次请求，不存储、不写日志、不回显。
-- 服务端不再需要 `DEEPSEEK_API_KEY`；只保留 `DEEPSEEK_TIMEOUT_MS`、`DEEPSEEK_MAX_RETRIES` 等非敏感配置。
-- `.env.local` 不提交；只提交 `.env.example`。
+- API Key 优先由用户在 `/settings` 填写，仅保存在浏览器 `localStorage`；请求未带 Key 时，服务端回退到 `.env.local` 的 `DEEPSEEK_API_KEY`（服务端默认 Key）。两种来源都只用于当次请求，不存储、不写日志、不回显，默认 Key 不下发到浏览器。
+- 服务端环境变量：可选 `DEEPSEEK_API_KEY`（默认 Key，仅写在 `.env.local`），以及 `DEEPSEEK_TIMEOUT_MS`、`DEEPSEEK_MAX_RETRIES`。
+- `.env.local` 不提交；只提交 `.env.example`（默认 Key 仅以注释占位）。
 - 不在日志、错误信息、响应、URL 中记录完整通知正文、用户隐私或 API Key。
 - 禁止把真实密钥写进代码、测试或文档。
 - 解析/测试接口响应统一加 `Cache-Control: no-store`。

@@ -122,6 +122,18 @@ export const aiProviderConfigSchema = z.object({
     .max(128, "模型名称过长"),
 }) satisfies z.ZodType<AiProviderConfig>;
 
+/**
+ * 请求侧 AI 配置：允许空 apiKey / 空 model。
+ * - apiKey 为空 → 服务端回退到 .env.local 的 DEEPSEEK_API_KEY（仍为空则 CONFIG_MISSING）。
+ * - model 为空 → 回退到供应商预设默认模型。
+ * 本地保存的设置仍使用上面的严格 aiProviderConfigSchema。
+ */
+export const aiRequestConfigSchema = z.object({
+  provider: z.enum(AI_PROVIDERS),
+  apiKey: z.string().trim().max(256, "API Key 过长"),
+  model: z.string().trim().max(128, "模型名称过长"),
+}) satisfies z.ZodType<AiProviderConfig>;
+
 /** POST /api/parse-notice 请求体。 */
 export const parseNoticeRequestSchema = z.object({
   content: z
@@ -133,7 +145,7 @@ export const parseNoticeRequestSchema = z.object({
       `通知内容不能超过 ${NOTICE_CONTENT_MAX_LENGTH} 字`,
     ),
   publishDate: dateOnlySchema.nullable(),
-  ai: aiProviderConfigSchema,
+  ai: aiRequestConfigSchema,
 }) satisfies z.ZodType<ParseNoticeRequest>;
 
 /** POST /api/parse-notice 成功响应数据。 */
@@ -172,7 +184,7 @@ export const parseNoticeResponseSchema = z.discriminatedUnion("ok", [
 
 /** POST /api/ai/test-connection 请求体。 */
 export const testConnectionRequestSchema =
-  aiProviderConfigSchema satisfies z.ZodType<TestConnectionRequest>;
+  aiRequestConfigSchema satisfies z.ZodType<TestConnectionRequest>;
 
 /** POST /api/ai/test-connection 成功数据。 */
 export const testConnectionDataSchema = z.object({

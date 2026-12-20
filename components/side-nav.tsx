@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 
-import { maskApiKey, useAiSettings } from "@/lib/ai-settings";
+import { maskApiKey, useAiSettings, useServerAiDefault } from "@/lib/ai-settings";
 
 /**
  * 侧边栏导航（2.4）。
@@ -34,6 +34,9 @@ const NAV_ITEMS = [
 export function SideNav() {
   const pathname = usePathname();
   const aiSettings = useAiSettings();
+  const serverAi = useServerAiDefault();
+  // 本地 Key 或服务端默认 Key 任一可用都算已配置
+  const hasAi = aiSettings !== null || serverAi.available;
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const nav = (
@@ -53,7 +56,7 @@ export function SideNav() {
       <nav className="mt-5 flex-1 space-y-0.5" aria-label="主导航">
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-          const showDot = href === "/settings" && aiSettings === null;
+          const showDot = href === "/settings" && !hasAi;
 
           return (
             <Link
@@ -84,17 +87,23 @@ export function SideNav() {
         href="/settings"
         onClick={() => setMobileOpen(false)}
         className={`mt-3 block rounded-lg border p-3 text-xs transition ${
-          aiSettings === null
+          !hasAi
             ? "border-amber-300 bg-amber-50 hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/40"
             : "border-zinc-200 bg-zinc-50 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800"
         }`}
       >
         <p className="flex items-center gap-1.5 font-medium">
           <Settings size={12} aria-hidden="true" />
-          当前 AI：{aiSettings?.model ?? "未配置"}
+          当前 AI：
+          {aiSettings?.model ??
+            (serverAi.available ? serverAi.defaultModel || "服务端默认" : "未配置")}
         </p>
         <p className="mt-1 truncate font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-          {aiSettings === null ? "点击配置 DeepSeek Key" : maskApiKey(aiSettings.apiKey)}
+          {aiSettings !== null
+            ? maskApiKey(aiSettings.apiKey)
+            : serverAi.available
+              ? "使用服务端默认 Key"
+              : "点击配置 DeepSeek Key"}
         </p>
       </Link>
     </>

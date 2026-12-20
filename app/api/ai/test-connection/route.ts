@@ -72,7 +72,7 @@ export async function POST(request: Request) {
   }
 
   if (typeof raw === "object" && raw !== null) {
-    const candidate = raw as { provider?: unknown; apiKey?: unknown };
+    const candidate = raw as { provider?: unknown };
 
     if (
       typeof candidate.provider === "string" &&
@@ -90,18 +90,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (
-      typeof candidate.apiKey !== "string" ||
-      candidate.apiKey.trim().length === 0
-    ) {
-      return json(
-        {
-          ok: false,
-          error: { code: "AI_CONFIG_MISSING", message: "请先填写 API Key" },
-        },
-        400,
-      );
-    }
+    // 空 apiKey 交由 resolveDeepSeekConfig 回退服务端默认 Key，两处都缺才会报 CONFIG_MISSING。
   }
 
   const parsed = testConnectionRequestSchema.safeParse(raw);

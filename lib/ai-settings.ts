@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { aiProviderConfigSchema } from "@/lib/schemas";
 import type { AiProviderConfig } from "@/types";
@@ -96,4 +96,79 @@ export function maskApiKey(apiKey: string): string {
   if (!trimmed) return "";
   if (trimmed.length <= 8) return "********";
   return `${trimmed.slice(0, 3)}****${trimmed.slice(-4)}`;
+}
+
+/**
+ * 服务端默认 AI 配置探测（GET /api/ai/defaults）。
+ * 浏览器没有保存本地 Key 时，只要服务端配置了 DEEPSEEK_API_KEY 就能直接解析。
+ * 只拿布尔值与默认模型，Key 本身永远不下发到浏览器。
+ */
+export type ServerAiDefault = {
+  /** 是否已完成探测；探测完成前不应把它当作「未配置」展示 */
+  loaded: boolean;
+  /** 服务端是否配置了默认 Key */
+  available: boolean;
+  defaultModel: string;
+};
+
+const SERVER_AI_DEFAULT_PENDING: ServerAiDefault = {
+  loaded: false,
+  available: false,
+  defaultModel: "",
+};
+const SERVER_AI_DEFAULT_UNAVAILABLE: ServerAiDefault = {
+  loaded: true,
+  available: false,
+  defaultModel: "",
+};
+
+let serverAiDefaultCache: ServerAiDefault | null = null;
+let serverAiDefaultPromise: Promise<ServerAiDefault> | null = null;
+
+function loadServerAiDefault(): Promise<ServerAiDefault> {
+  if (serverAiDefaultPromise === null) {
+    serverAiDefaultPromise = fetch("/api/ai/defaults", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return SERVER_AI_DEFAULT_UNAVAILABLE;
+        const data: unknown = await response.json();
+        if (typeof data !== "object" || data === null) {
+          return SERVER_AI_DEFAULT_UNAVAILABLE;
+        }
+        const record = data as {
+          hasDefaultKey?: unknown;
+          defaultModel?: unknown;
+        };
+        const result: ServerAiDefault = {
+          loaded: true,
+          available: record.hasDefaultKey === true,
+          defaultModel:
+            typeof record.defaultModel === "string" ? record.defaultModel : "",
+        };
+        serverAiDefaultCache = result;
+        return result;
+      })
+      .catch(() => SERVER_AI_DEFAULT_UNAVAILABLE);
+  }
+  return serverAiDefaultPromise;
+}
+
+/** 在客户端组件中读取服务端默认 Key 是否可用；SSR 阶段返回加载中状态。 */
+export function useServerAiDefault(): ServerAiDefault {
+  const [state, setState] = useState<ServerAiDefault>(
+    () => serverAiDefaultCache ?? SERVER_AI_DEFAULT_PENDING,
+  );
+
+  useEffect(() => {
+    // 已有缓存时初始 state 已是最新值，无需在 effect 里同步 setState
+    if (serverAiDefaultCache !== null) return;
+    let alive = true;
+    void loadServerAiDefault().then((value) => {
+      if (alive) setState(value);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return serverAiDefaultCache ?? state;
 }

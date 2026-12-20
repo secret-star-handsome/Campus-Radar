@@ -9,7 +9,7 @@ import { ParseResultPanel } from "@/components/parse-result-panel";
 import { PageHeader } from "@/components/ui";
 import { useAppState } from "@/components/state-provider";
 import { useToday } from "@/components/use-today";
-import { useAiSettings } from "@/lib/ai-settings";
+import { useAiSettings, useServerAiDefault } from "@/lib/ai-settings";
 import { describeIssues, validateTasksForSave } from "@/lib/parse-validate";
 import { parseNoticeResponseSchema } from "@/lib/schemas";
 import type { ParseNoticeResponse, Task } from "@/types";
@@ -33,6 +33,7 @@ export default function ParsePage() {
   const { addNotice } = useAppState();
   const today = useToday();
   const aiSettings = useAiSettings();
+  const serverAi = useServerAiDefault();
 
   const [content, setContent] = useState("");
   const [publishDate, setPublishDate] = useState("");
@@ -44,8 +45,15 @@ export default function ParsePage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
-  const hasKey = aiSettings !== null;
+  // 本地保存了 Key 用它；否则服务端配置了默认 Key（.env.local）也能解析
+  const hasKey = aiSettings !== null || serverAi.available;
   const canParse = hasKey && content.trim().length > 0 && !busy;
+  const aiLabel =
+    aiSettings !== null
+      ? `AI：${aiSettings.model}`
+      : serverAi.available
+        ? `AI：服务端默认（${serverAi.defaultModel}）`
+        : "未配置 AI Key";
 
   /** 调用解析接口。 */
   async function handleParse() {
@@ -73,8 +81,9 @@ export default function ParsePage() {
         body: JSON.stringify({
           content,
           publishDate: publishDate.length === 0 ? null : publishDate,
-          // BYOK：Key 随本次请求发送，服务端用完即弃
-          ai: aiSettings,
+          // BYOK：Key 随本次请求发送，服务端用完即弃；
+          // 未配置本地 Key 时传空值，由服务端回退到默认 Key 与默认模型
+          ai: aiSettings ?? { provider: "deepseek", apiKey: "", model: "" },
         }),
       });
 
@@ -198,7 +207,7 @@ export default function ParsePage() {
             }`}
           >
             <KeyRound size={13} aria-hidden="true" />
-            {hasKey ? `AI：${aiSettings.model}` : "未配置 AI Key"}
+            {aiLabel}
           </Link>
         }
       />
@@ -274,7 +283,7 @@ export default function ParsePage() {
             <KeyRound size={16} className="shrink-0" aria-hidden="true" />
             <span className="flex-1">
               {keyIssue === "missing"
-                ? "还没有配置 AI Key。填写后才能解析通知。"
+                ? "还没有配置 AI Key，服务端也未配置默认 Key。请填写后再解析通知。"
                 : "当前 API Key 无法使用（无效或没有权限）。请到设置页检查。"}
             </span>
             <Link

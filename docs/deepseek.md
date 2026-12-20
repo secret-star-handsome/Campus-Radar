@@ -2,32 +2,33 @@
 
 服务端统一通过 `lib/deepseek.ts` 调用 DeepSeek。该模块带有 `import "server-only"`，被客户端组件导入时会在构建阶段直接报错。
 
-本项目采用 **BYOK（Bring Your Own Key）**：API Key 由用户在浏览器设置页填写，随请求传入服务端；服务端只用于当次调用，不存储、不写日志。
+本项目采用 **BYOK（Bring Your Own Key）+ 服务端默认 Key 兜底**：API Key 优先用用户在浏览器设置页填写、随请求传入的值；请求中 `apiKey` 为空时，服务端回退到 `.env.local` 的 `DEEPSEEK_API_KEY`。两种来源的 Key 都只用于当次调用，不存储、不写日志、不下发浏览器。
 
 ## 供应商与安全约束
 
 - 本期仅支持 `deepseek`。
-- Base URL 固定为 `https://api.deepseek.com`，前端不能传任意地址（避免 SSRF）。
-- 模型默认 `deepseek-flash`，用户可在设置页改为 `deepseek-chat` / `deepseek-reasoner`。
-- API Key 不写入 `.env`、不写入数据库、不返回给浏览器、不记录到日志。
-- 服务端只保留非敏感配置：`DEEPSEEK_TIMEOUT_MS`、`DEEPSEEK_MAX_RETRIES`。
+- Base URL 固定为 `https://aistore.hztele.com.cn/v1`（AI Store 网关，OpenAI 兼容；与 `claude-race` 命令同一接口地址与 Key），前端不能传任意地址（避免 SSRF）。
+- 模型默认 `Deepseek-v4.1-flash-1214`（推理模型，返回 `reasoning_content`，`max_tokens` 需留足推理余量）；设置页留空即用默认模型。
+- 用户 Key 只保存在浏览器 `localStorage`；默认 Key 只写在 `.env.local`，不写入代码、数据库、文档或测试，不返回给浏览器、不记录到日志。
+- 服务端非敏感配置：`DEEPSEEK_TIMEOUT_MS`、`DEEPSEEK_MAX_RETRIES`；可选默认 Key：`DEEPSEEK_API_KEY`。
 
 ## 服务端环境变量
 
 | 变量 | 必填 | 默认值 | 说明 |
 | --- | --- | --- | --- |
+| `DEEPSEEK_API_KEY` | 否 | 无 | 服务端默认 Key：请求未带 `apiKey` 时兜底；与 `apiKey` 都为空时返回 `CONFIG_MISSING` |
 | `DEEPSEEK_TIMEOUT_MS` | 否 | `60000` | 单次请求超时（毫秒，≥1000） |
 | `DEEPSEEK_MAX_RETRIES` | 否 | `2` | SDK 自动重试次数（≥0） |
 
-`.env.example` 只包含这两项，不包含 API Key。
+`.env.example` 只包含 `DEEPSEEK_API_KEY` 的注释占位与后两项超时/重试配置，不包含真实 Key；真实 Key 只写在已被 `.gitignore` 忽略的 `.env.local`。
 
 ## 运行时配置
 
 ```ts
 type AiProviderConfig = {
   provider: "deepseek";
-  apiKey: string;
-  model: string;
+  apiKey: string; // 空字符串 = 使用服务端默认 Key（DEEPSEEK_API_KEY）
+  model: string; // 空字符串 = 使用预设默认模型 Deepseek-v4.1-flash-1214
 };
 ```
 
@@ -40,8 +41,8 @@ import type { AiNoticeParse, AiProviderConfig } from "@/types";
 
 const ai: AiProviderConfig = {
   provider: "deepseek",
-  apiKey: userApiKey, // 来自前端请求，仅本次使用
-  model: "deepseek-flash",
+  apiKey: userApiKey, // 来自前端请求，仅本次使用；空字符串则回退服务端 DEEPSEEK_API_KEY
+  model: "Deepseek-v4.1-flash-1214",
 };
 
 const result = await requestDeepSeekJson<AiNoticeParse>(
@@ -69,13 +70,13 @@ const result = await requestDeepSeekJson<AiNoticeParse>(
 
 ## 连接测试
 
-`POST /api/ai/test-connection` 接收 `AiProviderConfig`，调用一次最小请求验证 Key/模型：
+`POST /api/ai/test-connection` 接收 `AiProviderConfig`，调用一次最小请求验证 Key/模型（`apiKey`、`model` 可传空字符串以使用服务端默认）：
 
 ```json
 {
   "provider": "deepseek",
   "apiKey": "sk-...",
-  "model": "deepseek-flash"
+  "model": "Deepseek-v4.1-flash-1214"
 }
 ```
 
@@ -84,9 +85,11 @@ const result = await requestDeepSeekJson<AiNoticeParse>(
 ```json
 {
   "ok": true,
-  "data": { "provider": "deepseek", "model": "deepseek-flash", "latencyMs": 820 }
+  "data": { "provider": "deepseek", "model": "Deepseek-v4.1-flash-1214", "latencyMs": 820 }
 }
 ```
+
+测试连接给推理模型的 `max_tokens` 为 256（不会请求 JSON Output）；推理模型会先消耗 reasoning token，上限过小会得到空 content + `finish_reason=length`。
 
 失败示例：
 
@@ -115,7 +118,7 @@ try {
 
 | `DeepSeekError.code` | 含义 | 映射到 API 错误码 |
 | --- | --- | --- |
-| `CONFIG_MISSING` | 缺少 API Key | `AI_CONFIG_MISSING`（400） |
+| `CONFIG_MISSING` | 请求未带 Key 且服务端未配置 `DEEPSEEK_API_KEY` | `AI_CONFIG_MISSING`（400） |
 | `CONFIG_INVALID` | 服务端数值/配置非法 | `INTERNAL_ERROR`（500） |
 | `PROVIDER_UNSUPPORTED` | 非 deepseek 供应商 | `AI_PROVIDER_UNSUPPORTED`（400） |
 | `AUTH_FAILED` | Key 无效或无权限（401/403） | `AI_AUTH_FAILED`（401） |
@@ -141,8 +144,8 @@ try {
 
 1. `npm run lint`、`npm run build`。
 2. `npm test`：本地 mock OpenAI 兼容服务验证连接接口（缺 Key、非 deepseek、401、429、500、Key 不泄漏）与解析接口（多任务、null 日期、空输出、截断、非法 JSON、Schema 不匹配、凭据拦截）。
-3. 启动 `npm run dev`，进入 `/settings` 填写 Key，点击「测试连接」。
+3. 启动 `npm run dev`：`GET /api/ai/defaults` 确认 `hasDefaultKey`；进入 `/settings`，Key 留空直接点「测试连接」（走服务端默认 Key）或填写自己的 Key 后测试。
 4. 测试成功后，在解析页发起一次短通知解析，确认返回通过 `aiNoticeParseSchema`。
 5. 检查浏览器 Network、服务端日志、响应体均不包含完整 Key。
 
-当前仓库不包含任何真实 DeepSeek Key；真实调用需要用户自行在设置页填写。
+当前仓库不包含任何真实 Key；真实调用走 `.env.local` 的服务端默认 Key（未配置时需用户在设置页填写自己的 Key）。

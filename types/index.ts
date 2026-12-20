@@ -34,11 +34,21 @@ export type AiProvider = (typeof AI_PROVIDERS)[number];
 /**
  * 运行时 AI 供应商配置。
  * API Key 由用户在浏览器填写，随请求发送；服务端只用于当次调用，不存储、不写日志。
+ * 请求中 apiKey / model 传空字符串表示使用服务端默认（.env.local 的 DEEPSEEK_API_KEY 与预设默认模型）。
  */
 export type AiProviderConfig = {
   provider: AiProvider;
   apiKey: string;
   model: string;
+};
+
+/** GET /api/ai/defaults 响应数据（只暴露是否存在默认 Key，绝不返回 Key 本身）。 */
+export type AiDefaultsData = {
+  provider: AiProvider;
+  baseURL: string;
+  defaultModel: string;
+  models: string[];
+  hasDefaultKey: boolean;
 };
 
 /** API 错误码。 */

@@ -306,9 +306,12 @@ async function main() {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address() as AddressInfo;
   const originalBaseURL = AI_PROVIDER_PRESETS.deepseek.baseURL;
+  const originalDefaultKey = process.env.DEEPSEEK_API_KEY;
   AI_PROVIDER_PRESETS.deepseek.baseURL = `http://127.0.0.1:${address.port}`;
   process.env.DEEPSEEK_TIMEOUT_MS = "5000";
   process.env.DEEPSEEK_MAX_RETRIES = "0";
+  // 缺 Key 用例不受本机导出的环境变量影响
+  delete process.env.DEEPSEEK_API_KEY;
 
   try {
     memoryStorage.clear();
@@ -331,7 +334,8 @@ async function main() {
       assert.ok(parsed.data.latencyMs >= 0);
       assert.ok(!res.text.includes(KEY));
       const ping = mockLogs.filter((l) => l.ping).at(-1);
-      assert.ok(ping && ping.authOk && ping.maxTokens === 8 && ping.temperature === 0);
+      // 推理模型会先消耗 reasoning token，测试连接上限已从 8 调到 256
+      assert.ok(ping && ping.authOk && ping.maxTokens === 256 && ping.temperature === 0);
     });
 
     await check("解析正常通知：200 + 协议校验 + 多任务/日期/优先级/依据归一化", async () => {
@@ -782,6 +786,8 @@ async function main() {
     if (passed !== results.length) process.exitCode = 1;
   } finally {
     AI_PROVIDER_PRESETS.deepseek.baseURL = originalBaseURL;
+    if (originalDefaultKey === undefined) delete process.env.DEEPSEEK_API_KEY;
+    else process.env.DEEPSEEK_API_KEY = originalDefaultKey;
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 }

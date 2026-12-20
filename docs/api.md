@@ -12,8 +12,22 @@
 - 时间格式：`HH:mm`（24 小时制）；没有明确时间时必须为 `null`，禁止编造。
 - 时间戳格式：ISO 8601 UTC，例如 `2026-12-14T06:10:00.000Z`。
 - 一条通知可以产生多个行动事项（多个 `Task`）。
-- **AI Key（BYOK）**：API Key 由用户在浏览器设置页填写，随请求发送；服务端只用于当次调用，不存储、不写日志、不回显。本期仅支持 `deepseek`，Base URL 固定为 `https://api.deepseek.com`。
+- **AI Key（BYOK + 服务端默认兜底）**：API Key 优先用用户在浏览器设置页填写、随请求发送的值；请求中 `apiKey` 为空字符串时，服务端回退到 `.env.local` 的 `DEEPSEEK_API_KEY`（默认 Key 只存在于服务端环境变量，不下发浏览器）。服务端只用于当次调用，不存储、不写日志、不回显。本期仅支持 `deepseek`，Base URL 固定为 `https://aistore.hztele.com.cn/v1`（AI Store 网关，OpenAI 兼容），默认模型 `Deepseek-v4.1-flash-1214`。
 - AI 相关响应统一加 `Cache-Control: no-store`。
+
+## GET /api/ai/defaults
+
+前端用来判断「不填本地 Key 时能否走服务端默认 Key」。只返回供应商预设与 `hasDefaultKey` 布尔值，**绝不返回 Key 本身**。响应带 `Cache-Control: no-store`。
+
+```json
+{
+  "provider": "deepseek",
+  "baseURL": "https://aistore.hztele.com.cn/v1",
+  "defaultModel": "Deepseek-v4.1-flash-1214",
+  "models": ["Deepseek-v4.1-flash-1214"],
+  "hasDefaultKey": true
+}
+```
 
 ## POST /api/parse-notice
 
@@ -28,7 +42,7 @@
   "ai": {
     "provider": "deepseek",
     "apiKey": "sk-用户自己的Key",
-    "model": "deepseek-flash"
+    "model": "Deepseek-v4.1-flash-1214"
   }
 }
 ```
@@ -37,7 +51,7 @@
 | --- | --- | --- | --- |
 | `content` | `string` | 是 | 通知原文，去除首尾空白后长度 1–20000 字符 |
 | `publishDate` | `string \| null` | 是 | 通知发布日期，`YYYY-MM-DD`；没有发布日期时为 `null` |
-| `ai` | `AiProviderConfig` | 是 | 用户运行时 AI 配置；`provider` 仅允许 `deepseek`，`apiKey` 8–256 字符，`model` 1–128 字符 |
+| `ai` | `AiProviderConfig` | 是 | 用户运行时 AI 配置；`provider` 仅允许 `deepseek`；`apiKey` 0–256 字符（空字符串 = 使用服务端默认 Key）；`model` 0–128 字符（空字符串 = 使用默认模型 `Deepseek-v4.1-flash-1214`） |
 
 ### 成功响应（HTTP 200）
 
@@ -105,7 +119,7 @@
 | 错误码 | HTTP 状态 | 触发场景 |
 | --- | --- | --- |
 | `INVALID_REQUEST` | 400 | 请求体缺失、正文为空或超长、日期格式错误、AI 配置格式错误；正文含疑似 API Key/令牌时也会拒绝，不送入模型 |
-| `AI_CONFIG_MISSING` | 400 | 用户未填写 API Key |
+| `AI_CONFIG_MISSING` | 400 | 请求未带 `ai` 配置；或 `apiKey` 为空且服务端也未配置默认 Key（`DEEPSEEK_API_KEY`） |
 | `AI_PROVIDER_UNSUPPORTED` | 400 | provider 不是 `deepseek` |
 | `AI_AUTH_FAILED` | 401 | API Key 无效或无权限（上游 401/403） |
 | `AI_RATE_LIMITED` | 429 | 上游限流 |
@@ -119,13 +133,13 @@
 
 ## POST /api/ai/test-connection
 
-验证用户填写的 DeepSeek Key、模型与网络是否可用。请求体就是 `AiProviderConfig`：
+验证用户填写的 DeepSeek Key、模型与网络是否可用。请求体就是 `AiProviderConfig`（`apiKey`、`model` 可传空字符串以使用服务端默认）：
 
 ```json
 {
   "provider": "deepseek",
   "apiKey": "sk-用户自己的Key",
-  "model": "deepseek-flash"
+  "model": "Deepseek-v4.1-flash-1214"
 }
 ```
 
@@ -136,7 +150,7 @@
   "ok": true,
   "data": {
     "provider": "deepseek",
-    "model": "deepseek-flash",
+    "model": "Deepseek-v4.1-flash-1214",
     "latencyMs": 820
   }
 }
@@ -221,8 +235,8 @@ AI 原始输出结构（`AiNoticeParse`）位于 `types/index.ts`，后端使用
 
 ## 安全要求
 
-- API Key 由用户在 `/settings` 填写，只保存在浏览器 `localStorage`；服务端只用于当次请求，不存储、不写日志、不回显。
-- 服务端不再读取或保存 `DEEPSEEK_API_KEY`；`.env.example` 只保留非敏感的超时/重试配置。
+- API Key 优先由用户在 `/settings` 填写，只保存在浏览器 `localStorage`；服务端只用于当次请求，不存储、不写日志、不回显。
+- 可选的服务端默认 Key 只写在 `.env.local` 的 `DEEPSEEK_API_KEY`（已被 `.gitignore` 忽略），仅在请求 `apiKey` 为空时由服务端兜底使用，不写入代码/文档/测试，也不下发到浏览器；`.env.example` 只保留注释占位与超时/重试配置。
 - 本期仅允许 `deepseek`，Base URL 由服务端固定，不能接受用户传入任意地址。
 - `.env.local` 已被 `.gitignore` 忽略，只提交 `.env.example`。
 - 服务端不得记录用户通知正文；错误日志只记录错误码与必要元数据。

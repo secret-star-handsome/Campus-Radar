@@ -113,7 +113,6 @@ export async function POST(request: Request) {
     if (typeof candidate.ai === "object") {
       const ai = candidate.ai as {
         provider?: unknown;
-        apiKey?: unknown;
       };
 
       if (
@@ -132,21 +131,8 @@ export async function POST(request: Request) {
         );
       }
 
-      if (
-        typeof ai.apiKey !== "string" ||
-        ai.apiKey.trim().length === 0
-      ) {
-        return json(
-          {
-            ok: false,
-            error: {
-              code: "AI_CONFIG_MISSING",
-              message: "请先在设置页填写 API Key",
-            },
-          },
-          400,
-        );
-      }
+      // 空 apiKey 不在这里拒绝：允许回退到服务端默认 Key（.env.local 的 DEEPSEEK_API_KEY），
+      // 两处都没有时由 resolveDeepSeekConfig 抛 CONFIG_MISSING → AI_CONFIG_MISSING。
     }
   }
 

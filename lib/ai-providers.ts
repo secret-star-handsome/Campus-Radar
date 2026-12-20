@@ -22,9 +22,10 @@ export const AI_PROVIDER_PRESETS: Record<AiProvider, AiProviderPreset> = {
   deepseek: {
     id: "deepseek",
     label: "DeepSeek",
-    baseURL: "https://api.deepseek.com",
-    defaultModel: "deepseek-flash",
-    models: ["deepseek-flash", "deepseek-chat", "deepseek-reasoner"],
+    // AI Store 网关（OpenAI 兼容），与 claude-race 命令使用同一接口地址与 Key
+    baseURL: "https://aistore.hztele.com.cn/v1",
+    defaultModel: "Deepseek-v4.1-flash-1214",
+    models: ["Deepseek-v4.1-flash-1214"],
   },
 };
 

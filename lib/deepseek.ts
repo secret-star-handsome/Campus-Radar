@@ -16,7 +16,9 @@ import type { AiProviderConfig } from "@/types";
  *
  * 安全约定：
  * - 本模块只能被服务端代码导入（server-only 会在客户端构建时直接报错）。
- * - API Key 由用户在浏览器填写，随请求传入；服务端只用于当次调用，不存储、不写日志。
+ * - API Key 优先用用户在浏览器填写、随请求传入的值；请求未带 Key 时回退到
+ *   服务端 `.env.local` 的 `DEEPSEEK_API_KEY`（默认 Key 只存在于环境变量，不写进代码/仓库）。
+ * - 无论哪种来源，Key 都只用于当次调用，不存储、不写日志、不回显。
  * - Base URL 由供应商预设固定，不接受用户传入任意地址。
  * - 不记录用户通知正文。
  */
@@ -121,7 +123,8 @@ function readIntegerEnv(name: string, fallback: number, min: number): number {
 
 /**
  * 把用户传入的 AI 配置解析成服务端调用配置。
- * Provider 只允许预设中的值；Base URL 固定；Key 缺失时抛出 CONFIG_MISSING。
+ * Provider 只允许预设中的值；Base URL 固定；
+ * 请求未带 Key 时回退到服务端环境变量 DEEPSEEK_API_KEY，两处都没有才抛出 CONFIG_MISSING。
  */
 export function resolveDeepSeekConfig(
   input: AiProviderConfig,
@@ -134,7 +137,9 @@ export function resolveDeepSeekConfig(
   }
 
   const normalized = normalizeAiProviderConfig(input);
-  if (!normalized.apiKey) {
+  const apiKey =
+    normalized.apiKey || process.env.DEEPSEEK_API_KEY?.trim() || "";
+  if (!apiKey) {
     throw new DeepSeekError(
       "CONFIG_MISSING",
       "缺少 API Key，请先在设置页填写",
@@ -145,7 +150,7 @@ export function resolveDeepSeekConfig(
 
   return {
     provider: normalized.provider,
-    apiKey: normalized.apiKey,
+    apiKey,
     baseURL: preset.baseURL,
     model: normalized.model,
     timeoutMs: readIntegerEnv(
@@ -328,7 +333,9 @@ export async function testDeepSeekConnection(
   await requestDeepSeekCompletion(
     {
       messages: [{ role: "user", content: "ping" }],
-      maxTokens: 8,
+      // 推理模型（如 Deepseek-v4.1-flash-1214）会先消耗 reasoning token，
+      // 上限过小会得到空 content + finish_reason=length，这里留足余量。
+      maxTokens: 256,
       temperature: 0,
       jsonMode: false,
     },
