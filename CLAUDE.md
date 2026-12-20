@@ -33,21 +33,21 @@ npm start          # 运行生产构建
 
 | 目录 / 文件 | 负责人 | 说明 |
 | --- | --- | --- |
-| `app/api/` | A 陈浩宁 | 后端 Route Handlers |
-| `lib/deepseek.ts` | A 陈浩宁 | DeepSeek 服务端封装（BYOK，运行时 Key） |
-| `lib/ai-providers.ts` | A 陈浩宁 | 供应商预设与 allowlist |
-| `app/api/ai/test-connection/route.ts` | A 陈浩宁 | 用户 Key/模型连接测试 |
-| `lib/schemas.ts` | A 陈浩宁 | Zod Schema（公共协议运行时校验） |
-| `types/index.ts` | A 陈浩宁 | 公共 TypeScript 类型 |
-| `docs/api.md` | A 陈浩宁 | API 接口说明 |
-| `lib/ai-prompt.ts` | B mijie_0223 | 通知解析 Prompt |
-| `lib/ai-parser.ts` | B mijie_0223 | AI 输出解析与归一化 |
-| `data/test-notices.ts` | B mijie_0223 | 测试通知集 |
-| `tests/ai-parser.test.ts` | B mijie_0223 | AI 解析测试 |
-| `app/page.tsx`、`app/parse/`、`app/tasks/`、`app/calendar/`、`app/history/` | C 2249025551 | 页面 |
-| `app/settings/`、`components/ai-settings-form.tsx`、`lib/ai-settings.ts` | C 2249025551 | AI 设置页与 Key 本地存储 |
-| `components/` | C 2249025551 | 前端组件 |
-| `lib/storage.ts` | C 2249025551 | localStorage 读写 |
+| `app/api/` | 陈浩宁 2025337621285（A） | 后端 Route Handlers |
+| `lib/deepseek.ts` | 陈浩宁 2025337621285（A） | DeepSeek 服务端封装（BYOK，运行时 Key） |
+| `lib/ai-providers.ts` | 陈浩宁 2025337621285（A） | 供应商预设与 allowlist |
+| `app/api/ai/test-connection/route.ts` | 陈浩宁 2025337621285（A） | 用户 Key/模型连接测试 |
+| `lib/schemas.ts` | 陈浩宁 2025337621285（A） | Zod Schema（公共协议运行时校验） |
+| `types/index.ts` | 陈浩宁 2025337621285（A） | 公共 TypeScript 类型 |
+| `docs/api.md` | 陈浩宁 2025337621285（A） | API 接口说明 |
+| `lib/ai-prompt.ts` | 刘小彤 2026337641086（B） | 通知解析 Prompt |
+| `lib/ai-parser.ts` | 刘小彤 2026337641086（B） | AI 输出解析与归一化 |
+| `data/test-notices.ts` | 刘小彤 2026337641086（B） | 测试通知集 |
+| `tests/ai-parser.test.ts` | 刘小彤 2026337641086（B） | AI 解析测试 |
+| `app/page.tsx`、`app/parse/`、`app/tasks/`、`app/calendar/`、`app/history/` | 朱亦彤 2026337701031（C） | 页面 |
+| `app/settings/`、`components/ai-settings-form.tsx`、`lib/ai-settings.ts` | 朱亦彤 2026337701031（C） | AI 设置页与 Key 本地存储 |
+| `components/` | 朱亦彤 2026337701031（C） | 前端组件 |
+| `lib/storage.ts` | 朱亦彤 2026337701031（C） | localStorage 读写 |
 
 ## 公共数据协议（最重要）
 

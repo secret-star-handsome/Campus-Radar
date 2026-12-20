@@ -1,6 +1,6 @@
 # 任务 2.2 · AI 通知解析模块
 
-**负责人**：B mijie_0223
+**负责人**：刘小彤 2026337641086（B）
 **交付物**：`lib/ai-parser.ts`（+ 解析样例、测试）
 **依赖**：1.2 协议 v0.2、1.3 Prompt v1.3.1、1.5 `lib/deepseek.ts`
 **实测**：`tests/ai-parser.test.ts` **41/41** 通过（含 **18 份**样例回归 + 1 个 inputOnly 用例）

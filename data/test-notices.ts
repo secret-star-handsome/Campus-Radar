@@ -1,6 +1,6 @@
 /**
  * 校园雷达 · 通知解析基础测试集（任务 1.3）
- * 负责人：B mijie_0223
+ * 负责人：刘小彤 2026337641086（B）
  *
  * 每个用例对应一个必须被 Prompt 正确处理的设计目标，见 focus 字段。
  * 期望输出见 data/samples/case_XX.json，由 tools/validate.py 做机器校验。
