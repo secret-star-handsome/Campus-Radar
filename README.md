@@ -12,6 +12,14 @@
 
 ## 快速开始
 
+### 方式一：Windows 一键启动（推荐）
+
+直接**双击根目录的 `setup.bat`**：脚本会自动检查 Node.js（需 20+）、首次自动执行 `npm install` 与 `npm run build`，然后启动服务并自动打开浏览器访问 <http://localhost:3000>。保持窗口打开即可，按 `Ctrl+C` 停止服务。
+
+> 命令行可选参数：`setup.bat --no-open` 启动但不自动打开浏览器。脚本已按中文 Windows 命令行（GBK）编码保存。
+
+### 方式二：手动命令
+
 ```bash
 npm install
 cp .env.example .env.local   # 可选：填入服务端默认 AI Key（DEEPSEEK_API_KEY）或调整超时/重试
