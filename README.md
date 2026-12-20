@@ -16,7 +16,9 @@
 
 直接**双击根目录的 `setup.bat`**：脚本会自动检查 Node.js（需 20+）、首次自动执行 `npm install` 与 `npm run build`，然后启动服务并自动打开浏览器访问 <http://localhost:3000>。保持窗口打开即可，按 `Ctrl+C` 停止服务。
 
-> 命令行可选参数：`setup.bat --no-open` 启动但不自动打开浏览器。脚本已按中文 Windows 命令行（GBK）编码保存。
+> 命令行可选参数：`setup.bat --no-open` 启动但不自动打开浏览器。脚本已按中文 Windows 命令行（GBK）编码保存，并自动执行 `chcp 936` 保证中文提示正常显示。
+>
+> **关于 npm 警告**：首次 `npm install` 出现 `npm warn ERESOLVE overriding peer dependency`（eslint 10 与 eslint-config-next 内置插件的 peer 声明滞后）和 `EBADENGINE`（部分 eslint 依赖声明需要 Node 20.19+，而本机为 20.18）均属**正常警告，不是错误**，不影响安装、构建与运行；如在 Node 20.18 以下建议升级到 Node 22 LTS。
 
 ### 方式二：手动命令
 

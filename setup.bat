@@ -1,4 +1,6 @@
 @echo off
+rem Switch console to GBK so the Chinese messages below render correctly
+chcp 936 >nul 2>nul
 title Campus Radar Setup
 cd /d "%~dp0"
 
@@ -35,6 +37,7 @@ REM 3. 安装依赖（首次）
 if not exist "node_modules" (
   echo.
   echo [1/3] 正在安装依赖（npm install），首次约需 1-2 分钟，请耐心等待...
+  echo       提示：npm 打印的 warn 警告（ERESOLVE / EBADENGINE）属正常现象，不是错误，耐心等待安装完成即可。
   call npm install
   if errorlevel 1 (
     echo [错误] 依赖安装失败，请检查网络后重试。
