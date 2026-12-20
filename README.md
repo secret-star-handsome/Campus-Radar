@@ -45,6 +45,7 @@ npm run dev
 - [AI 解析设计](docs/ai-prompt.md) · [解析模块](docs/ai-parser.md) · [最终测试报告](docs/3.2-final-report.md)
 - [前端功能验收记录](docs/3.3-acceptance.md)
 - [全流程测试与问题修复记录](docs/3.4-full-flow-test.md)
+- [作品说明文档](docs/3.5-作品说明.md) · [演示脚本与演示数据](docs/3.5-demo-script.md)
 
 ## 目录结构
 
@@ -90,7 +91,7 @@ CLAUDE.md           开发规范与公共数据协议
 ## 测试与质量
 
 ```bash
-npm test                              # 全绿（连接 8 + 默认 Key 2 + 解析 12 + AI 32/41 + e2e 23，无需真实 Key）
+npm test                              # 118 项全绿（连接 7 + 默认 Key 2 + 解析 13 + AI Prompt 32 + AI 解析 41 + e2e 23，无需真实 Key）
 python tools/validate.py --all        # 19/19
 python tools/selftest.py              # 22/22
 npm run lint && npm run build         # 0 error，10 条路由
